@@ -1,0 +1,28 @@
+.motion-lab {margin-block:clamp(3rem,7vw,7rem);color:#20221f}
+.motion-lab h2 {font:var(--type-subheading,700 2rem Helvetica,Arial,sans-serif);letter-spacing:-.03em;margin:0 0 .72em}
+.motion-lab button {font:inherit;color:inherit;appearance:none;cursor:pointer;background:transparent;border:0}
+.motion-lab button:focus-visible {outline:2px solid #154b74;outline-offset:3px}
+.mf-controls {display:flex;align-items:center;font-size:1rem}
+.mf-stage {position:relative;background:#fff;overflow:hidden;isolation:isolate;height:clamp(360px,43vw,620px)}
+.mf-stage canvas {display:block;width:100%;height:100%}
+.mf-stage canvas {touch-action:none;cursor:grab}
+.mf-stage canvas:active {cursor:grabbing}
+.motion-lab .mf-point {position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.mf-point span {background:#fffc;border:1px solid #272823;border-radius:50%;width:16px;height:16px;box-shadow:0 0 0 3px #ffffff65;display:grid;place-items:center}
+.mf-point span::after {content:"";width:5px;height:5px;border-radius:50%;background:#30322c}
+.motion-lab[data-held=true] .mf-point span {opacity:.2}
+.mf-controls {border-bottom:1px solid #c9c9c4;gap:1.25rem;padding:.9rem 0}
+.mf-controls .mf-hold {border:1px solid #292b26;padding:.65rem 1.1rem;border-radius:2px;font-weight:bold;min-height:44px;touch-action:none;user-select:none;-webkit-user-select:none}
+.motion-lab[data-held=true] .mf-hold {background:#262923;color:white}
+.mf-controls button:disabled {opacity:.4;cursor:default}
+.mf-caption,.mf-guide {margin:0;line-height:1.5}
+.mf-caption {flex:1}.mf-reset {padding:.6rem 0;text-decoration:underline;text-underline-offset:.2em}
+.mf-guide {margin-top:.6rem;color:#545650;font-size:.875rem}
+.mf-status:not(:empty) {position:absolute;bottom:.75rem;left:.75rem;background:#fffd;font-size:.9rem;padding:.3rem .6rem}
+@media(max-width:620px){.mf-stage{height:clamp(240px,74vw,380px);width:calc(100% + 1rem);margin-left:-1rem}.mf-controls{flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem}.mf-caption{order:1;flex:1 1 100%}.mf-reset{margin-left:auto}}
+@media print{.motion-lab{display:none}}
+
+.motion-lab [hidden] {display:none}
+
+.motion-lab .mf-stage .mf-reset {position:absolute;top:12px;right:12px;min-height:44px;padding:.5rem .9rem;border:1px solid #b8b8b4;border-radius:4px;background:#fff;color:#262623;font:500 .875rem/1.35 var(--font-family);text-decoration:none}
+.motion-lab .mf-stage .mf-reset:disabled {visibility:hidden}

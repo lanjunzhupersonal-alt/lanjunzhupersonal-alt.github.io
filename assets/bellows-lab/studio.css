@@ -1,0 +1,34 @@
+.bellows-lab {margin-block:clamp(2.5rem,7vw,6rem);color:#171717}
+.bellows-lab h2 {margin:0 0 .45em;font:var(--type-subheading,700 2rem Helvetica,Arial,sans-serif);letter-spacing:-.025em}
+.bl-intro {max-width:48rem;margin:0 0 1.7rem;line-height:1.5;font-size:1rem}
+.bellows-lab button {appearance:none;cursor:pointer;background:none;color:inherit;font:inherit;border:0;padding:.65rem 0}
+.bellows-lab button:focus-visible,.bl-operate input:focus-visible {outline:2px solid currentColor;outline-offset:4px}
+.bellows-lab button:disabled {cursor:default;opacity:.45}
+.bl-pick {display:flex;justify-content:center;gap:1.7rem;border-bottom:1px solid #ccc;font:var(--type-small,500 1rem Helvetica,sans-serif)}
+.bl-pick button {min-height:44px;padding:.65rem .3rem;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted)}
+.bl-pick button[aria-selected=true] {color:var(--ink);border-color:currentColor;font-weight:700}
+.bl-stage {position:relative;isolation:isolate;width:100%;height:clamp(290px,45vw,560px);background:#fff;overflow:hidden}
+.bl-canvas {display:block;width:100%;height:100%;object-fit:contain}
+.bl-stage [hidden] {display:none}
+.bl-canvas {cursor:ew-resize;touch-action:none}
+[data-object-current=hand] .bl-canvas {cursor:ns-resize}
+[data-orbiting=true] .bl-canvas {cursor:grab}
+[data-orbiting=true] .bl-canvas:active {cursor:grabbing}
+.bl-message {position:absolute;bottom:1rem;left:1rem;right:1rem;width:fit-content;max-width:90%;background:#fff;color:#333;padding:.4rem .65rem;font-size:.875rem}
+.bl-message:empty {display:none}
+.bl-tools,.bl-operate,.bl-options {display:flex;align-items:center;gap:1.3rem}
+.bl-tools {justify-content:space-between;padding-block:.4rem;border-bottom:1px solid #c9c9c9}
+.bl-hint,.bl-label,.bl-options {font:var(--type-small,500 1rem Helvetica,Arial,sans-serif)}
+.bl-options {flex:none}
+.bl-options button {text-decoration:underline;text-underline-offset:.2em}
+.bl-orbit[aria-pressed=true] {font-weight:700}
+.bl-operate {padding-top:.5rem}
+.bl-operate input {width:min(16rem,32vw);accent-color:#282826;min-height:40px;cursor:pointer}
+@media(max-width:600px){.bl-tools {align-items:flex-start;flex-wrap:wrap;gap:.15rem .8rem}.bl-hint {width:100%;padding-top:.55rem}.bl-options {gap:1.3rem}.bl-operate {flex-wrap:wrap;gap:.35rem .65rem}.bl-operate input {flex:1;min-width:65px}.bl-stage {height:clamp(280px,80vw,420px)}}
+@media print{.bellows-lab {display:none}}
+.bellows-lab .bl-pick button,.bellows-lab .bl-tools button,.bellows-lab .bl-label,.bl-hint {font-size:max(.875rem,14px);line-height:1.35}
+.bellows-lab .bl-pick button,.bellows-lab .bl-tools button {min-height:44px}
+.bl-source {margin:1rem 0 0;color:#50504e;font-size:.875rem;line-height:1.5}.bl-source a {color:inherit;text-decoration:underline;text-underline-offset:.18em}
+
+.bl-stage .bl-options {position:absolute;top:12px;right:12px;gap:.4rem}
+.studio-head ~ .bellows-lab .bl-stage .bl-orbit[aria-pressed=true] {background:#292925;color:white}

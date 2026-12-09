@@ -1,0 +1,135 @@
+/* Interior pages use the same type scale and left edge as the masthead. */
+.facts a, .aboutsection .row p a {text-decoration: underline; text-underline-offset: .18em}
+.casecover .visual > a {display: block}
+.bellows-jump {display:inline-block; margin-top:.65rem; padding:.45rem 0; text-decoration:underline; text-underline-offset:.2em}
+.full-image-link {text-decoration: underline; text-underline-offset: .18em}
+.casecover .visual > a[target="_blank"] {cursor:zoom-in}
+.case-film {margin: clamp(1.5rem, 3.5vw, 3.5rem) 0 0}
+.case-film video {display: block; width: 100%; height: auto; background: #121212}
+.case-film figcaption {margin-top: .6rem; color: var(--muted); font: var(--type-caption)}
+.retail-cover figure {margin: clamp(1.5rem, 3.5vw, 3.5rem) 0 0}
+.retail-cover a {display: block; cursor: zoom-in}
+.retail-cover img {display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain}
+.retail-cover figcaption {margin-top: .6rem; color: var(--muted); font: var(--type-caption)}
+.object-cover figure {max-width: min(55rem, 94svh); margin: clamp(1.5rem, 3.5vw, 3.5rem) 0 0}
+.object-cover a {display: block; cursor: zoom-in}
+.object-cover img {display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain}
+.object-cover figcaption {margin-top: .6rem; color: var(--muted); font: var(--type-caption)}
+.narrative article figure {max-width: 65rem; margin: clamp(1.2rem, 2.8vw, 2.6rem) 0 0}
+.narrative article figure a {display: block; cursor: zoom-in}
+.narrative article figure img {display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain}
+.narrative article figcaption {margin-top: .6rem; color: var(--muted); font: var(--type-caption)}
+.object-case article figure {max-width: 46rem}
+.object-case article figure img {aspect-ratio: auto}
+.object-case article figcaption .demo-link {display: block; width: fit-content; margin-top: .45rem; color: var(--ink); text-decoration: underline; text-underline-offset: .2em; cursor: pointer}
+.retail-case article figure {max-width: 19rem}
+.retail-case article figure img {aspect-ratio: auto}
+@media screen and (min-width: 900px) {
+  .narrative article .figure-pair {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem)}
+}
+@media screen and (min-width: 760px) {
+  .retail-case article .figure-pair {display: grid; grid-template-columns: repeat(2, minmax(0, 19rem)); align-items: start; gap: clamp(1.5rem, 4vw, 4rem)}
+}
+
+@media screen {
+  :is(.casehead,.casecover,.narrative,.gallery,.model-section,.nextwrap,.abouthead,.aboutsection) {
+    text-align: left;
+  }
+  .casehead,.abouthead {padding-block: clamp(3.2rem,7.8vw,7.8rem) clamp(2.4rem,4.8vw,4.8rem)}
+  :is(.casehead,.gallery,.model-section,.abouthead) .eyebrow, .casehead .facts dt,
+  .casecover figcaption, .gallery figcaption, .narrative aside, .nextwrap .nextcase>span {
+    color: var(--muted); font: var(--type-caption); letter-spacing: inherit;
+  }
+  :is(.casehead,.gallery,.model-section,.abouthead) .eyebrow, .casehead .facts dt, .narrative aside, .nextwrap .nextcase>span {
+    text-transform: uppercase;
+  }
+  .casehead .back,.model-section .subtlelink,.abouthead .printbtn {
+    display: inline-block; width: fit-content; margin-inline: 0; padding: 4px 0; border: 0; background: none;
+    color: var(--ink); font: var(--type-small); letter-spacing: inherit;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
+  }
+  :is(.casehead .back,.model-section .subtlelink,.abouthead .printbtn):hover {text-decoration-thickness: 2px}
+  .casehead .back {margin-bottom: clamp(1.8rem,3.8vw,4rem)}
+  .casehead h1,.abouthead h1 {
+    max-width: 18ch; margin: .14em 0 .25em; font: var(--type-display); letter-spacing: 0;
+    text-wrap: balance; overflow-wrap: anywhere;
+  }
+  .abouthead h1 span {color: inherit}
+  .casehead .dek {
+    max-width: 49ch; margin-inline: 0; color: var(--ink); font: var(--type-intro); letter-spacing: inherit; text-wrap: pretty;
+  }
+  .casehead .facts {
+    display: grid; grid-template-columns: minmax(0,1fr); row-gap: .9rem;
+    margin: clamp(2.2rem,4.3vw,4.5rem) 0 0; padding: 0; border: 0;
+  }
+  .casehead .facts dt {margin: 0 0 .12rem}
+  .casehead .facts dd {margin: 0; font: var(--type-detail); letter-spacing: inherit; overflow-wrap: anywhere}
+
+  .casecover .visual {height: auto; aspect-ratio: auto; background: transparent; overflow: visible}
+  .casecover .visual .art-img {display: block; width: 100%; height: auto; object-fit: contain; background: #f4f4f2}
+  .casecover figcaption,.gallery figcaption {margin-top: .6rem; text-align: left}
+  .narrative,.aboutsection,.aboutintro {display: block}
+  .narrative,.gallery,.model-section {margin-block: var(--section-gap)}
+  .narrative aside {margin-bottom: 2rem}
+  .narrative aside span {margin: 0; color: inherit}
+  .narrative article {max-width: none}
+  .narrative h2,.gallery h2,.model-section h2,.aboutsection h2,.aboutintro h2 {
+    max-width: 25ch; margin: 0 0 .5em; font: var(--type-subheading); letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere;
+  }
+  .narrative section + section {margin-top: clamp(3.5rem,6.6vw,7rem)}
+  .narrative p,.model-section>p,.aboutsection .row p,.abouthead .aboutintro p {
+    max-width: 58ch; margin: 0; color: var(--ink); font: var(--type-copy); letter-spacing: inherit; text-wrap: pretty;
+  }
+  .gallery h2,.model-section h2 {margin-block: .22em .68em}
+  .gallerygrid {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: clamp(1.6rem,4.8vw,5rem)}
+  .gallerygrid figure {min-width: 0; margin: 0}
+  .gallerygrid figure:nth-child(even) {padding-top: clamp(2.4rem,5.8vw,5.8rem)}
+  .gallerygrid a {display: block; cursor: zoom-in}
+  .gallerygrid img {display: block; width: 100%; height: auto; aspect-ratio: auto; background: #f4f4f2}
+
+  .model-section .viewer {margin: clamp(1.5rem,3vw,3rem) 0 1rem}
+  .model-section .stage {background: radial-gradient(ellipse at 50% 76%,#ddd,#efefed 58%,#f5f5f3)}
+  .model-section .model-bar {align-items: flex-start; flex-direction: column; gap: .5rem; padding: .85rem 0; border-bottom: 1px solid var(--rule)}
+  .model-section .model-hint {font: var(--type-detail); letter-spacing: inherit}
+  .model-section .model-buttons {gap: .25rem .8rem}
+  .model-section .model-buttons button {padding: .45rem 0; border: 0; background: transparent; font: var(--type-small); letter-spacing: inherit; text-decoration: underline; text-underline-offset: .2em}
+  .model-section .model-buttons button:hover {text-decoration-thickness: 2px}
+  .nextwrap {padding: 0 0 2rem; border: 0}
+  .nextwrap .nextcase {display: grid; grid-template-columns: minmax(0,1fr); justify-items: start; gap: .45rem}
+  .nextwrap .nextcase strong {font: var(--type-subheading); letter-spacing: 0; text-align: left; overflow-wrap: anywhere}
+  .nextwrap .nextcase:is(:hover,:focus-visible) strong {text-decoration: underline; text-underline-offset: .1em; text-decoration-thickness: .045em}
+
+  .abouthead .aboutintro {margin: clamp(2.25rem,4.5vw,4.5rem) 0 0}
+  .abouthead .aboutintro small {display: block; margin: .4rem 0 1.6rem; color: var(--muted); font: var(--type-small); letter-spacing: .5px}
+  .abouthead .aboutintro p {margin: 0 0 .9em}
+  .aboutsection {border: 0; padding: clamp(2.7rem,5.5vw,5rem) 0}
+  .aboutsection h2 {margin: 0 0 .9em}
+  .aboutsection .row,.aboutsection .row:first-child {max-width: min(100%,54rem); padding: 0; border: 0}
+  .aboutsection .row + .row {margin-top: clamp(2rem,3.8vw,4rem)}
+  .aboutsection .row .date,.aboutsection .row strong {font: var(--type-detail); letter-spacing: inherit}
+  .aboutsection .row .date {color: var(--muted)}
+  .aboutsection .row h3 {margin: .2rem 0; font: var(--type-company); letter-spacing: inherit}
+  .aboutsection .row p {margin-top: .7rem}
+}
+@media screen and (max-width: 760px) {
+  .casehead,.abouthead {padding-block: 3rem 2.25rem}
+  .narrative aside {margin-bottom: 1.35rem}
+  .gallerygrid {grid-template-columns: 1fr; gap: 2.4rem}
+  .gallerygrid figure:nth-child(even) {padding: 0}
+}
+@media print {
+  .abouthead,.aboutsection {width: 100%; margin-inline: 0}
+  .abouthead .printbtn {display: none}
+  .abouthead h2,.aboutsection h2,.aboutsection h3 {break-after: avoid}
+  .aboutsection .row,.gallerygrid figure {break-inside: avoid}
+}
+
+@media print {
+  body:has(.aboutintro) {font-family: "Helvetica Neue", "PingFang SC", sans-serif}
+  .aboutintro p {font-size: 10pt; line-height: 1.45}
+  .aboutsection .row p {font-size: 9.8pt; line-height: 1.45; margin: 1.4mm 0}
+  .aboutsection .row p strong {font-size: inherit}
+  .aboutsection .row {padding: 2mm 0}
+  .aboutintro a {text-decoration: underline}
+  body:has(.aboutintro) .end {display: none}
+}

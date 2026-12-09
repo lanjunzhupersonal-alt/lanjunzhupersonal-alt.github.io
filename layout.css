@@ -1,0 +1,212 @@
+/* Shared screen layout. The print résumé keeps its own measure and type scale. */
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display-size: clamp(2.5rem, 6.8vw, 6.5rem);
+  --type-display: 700 var(--display-size)/1.06 var(--font-family);
+  --type-subheading: 600 clamp(1.5rem, 3vw, 2.7rem)/1.18 var(--font-family);
+  --type-intro: 400 clamp(1.125rem, 1.7vw, 1.55rem)/1.54 var(--font-family);
+  --type-company: 600 clamp(1.125rem, 1.6vw, 1.5rem)/1.32 var(--font-family);
+  --type-detail: 400 1rem/1.55 var(--font-family);
+  --type-copy: 400 1.0625rem/1.65 var(--font-family);
+  --type-signature: 650 1rem/1.35 var(--font-family);
+  --type-small: 400 .875rem/1.48 var(--font-family);
+  --type-caption: 400 .8125rem/1.5 var(--font-family);
+  --type-project: var(--type-small);
+  --left-edge: max(5vw, calc((100vw - 76rem) / 2));
+  --right-edge: max(7rem, 8vw);
+  --shell: min(76rem, calc(100% - var(--left-edge) - var(--right-edge)));
+  --intro-measure: 54ch;
+  --entry-measure: 64ch;
+  --section-gap: clamp(4rem, 8vw, 8rem);
+}
+body {letter-spacing: normal}
+html:lang(zh-CN) {--intro-measure: 36em}
+:where(h1,h2,h3) {line-break: strict}
+.section-display, .casehead h1, .abouthead h1 {letter-spacing: -.038em}
+:lang(zh-CN):is(.section-display,.casehead h1,.abouthead h1) {letter-spacing: -.022em; line-height: 1.14}
+.signature span {font: var(--type-small); color: var(--muted)}
+.rail a {min-width: 44px; min-height: 44px}
+.rail a[aria-current] {font-weight: 650}
+.opening-copy p {max-width: min(100%, var(--intro-measure))}
+.narration, .narrative p {font: var(--type-copy)}
+.narration h3 {font-size: 1.18em; letter-spacing: -.02em}
+.journey {padding-block: var(--section-gap)}
+.career-entry {width: 100%; padding-top: 1.3rem; border-top: 1px solid var(--rule)}
+.entry-desc:first-child {margin-top: 0}
+.entry-content {margin-top: 1rem; max-width: var(--entry-measure)}
+.entry-date {font: var(--type-small); margin-top: .2rem}
+.career-entry + .career-entry {margin-top: clamp(2rem, 4vw, 4rem)}
+.related {gap: .25rem}
+.index-chapter h2 {text-wrap: balance}
+.end .shell {padding-top: clamp(1.5rem, 3.2vw, 3rem); border-top: 1px solid var(--rule)}
+.end-note {margin-top: 0}
+.end-links {gap: .1rem}
+.end-credit {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center}
+@media (min-width: 900px) {
+  .career-entry {display: grid; grid-template-columns: minmax(14rem, .8fr) minmax(0, 1.45fr); gap: 8%}
+  .entry-content {margin-top: 0}
+}
+@media (max-width: 800px) {
+  :root {
+    --gutter: clamp(1.25rem, 4.4vw, 2rem);
+    --left-edge: max(var(--gutter), env(safe-area-inset-left));
+    --right-edge: max(var(--gutter), env(safe-area-inset-right));
+    --display-size: clamp(2.6rem, 8.8vw, 4rem);
+    --section-gap: clamp(3.5rem, 10vw, 5rem);
+  }
+  .mast {padding-top: max(1.05rem, env(safe-area-inset-top))}
+  .signature {min-height: 44px; justify-content: center}
+  .rail {
+    position: static; flex-direction: row; justify-content: flex-start; align-items: stretch;
+    width: var(--shell); margin: .5rem var(--right-edge) 0 var(--left-edge);
+    gap: clamp(.1rem, 2.2vw, 1rem); border-bottom: 1px solid var(--rule);
+  }
+  .rail a {
+    writing-mode: horizontal-tb; min-width: 44px; min-height: 44px;
+    padding: .55rem .25rem; font-size: .875rem; text-transform: none;
+  }
+  .rail a:first-child {justify-content: flex-start}
+  .rail a::after {content: none}
+  .rail a[aria-current] {box-shadow: inset 0 -2px currentColor}
+  .rail .lang {margin-inline-start: auto}
+  .has-read-progress::after {display: none}
+  .opening, .work-index, .casehead, .abouthead {padding-top: clamp(1.65rem, 5vw, 2.75rem)}
+  .opening-copy {gap: 1rem}
+  .journey-line {max-width: 100%}
+  .narration {margin-top: 2rem}
+  .career-list {margin-top: 1.4rem}
+  .career-entry {padding-top: 1.1rem}
+  .entry-role {margin-top: .4rem}
+  .chapter-top {gap: .35rem}
+  :is(.related a,.pdf-link,.endnotes a,.end-links a,.end .copy,.end-credit a,.casehead .back,.abouthead .printbtn) {
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+  .related {gap: 0; margin-top: .65rem}
+  .endnotes, .end-links {gap: 0}
+  .end {padding-bottom: max(1.25rem, env(safe-area-inset-bottom))}
+  .end-credit {margin-top: 2rem}
+  .casehead .back {margin-bottom: .8rem}
+  .index-grid {display: block}
+  .index-preview {display: none}
+  .index-chapter {margin-top: 2.75rem; padding-top: 1.1rem}
+  .index-chapter .index-grid {margin-top: .65rem}
+  .index-item {
+    grid-template-columns: minmax(0,1fr) minmax(6rem, 30%);
+    gap: .35rem 1rem; padding: 1rem 0; align-items: center;
+  }
+  .index-name {align-self: end}
+  .index-info {align-self: start; font: var(--type-small)}
+  .index-thumb {
+    display: block; grid-column: 2; grid-row: 1 / 3; width: 100%; aspect-ratio: 1.6;
+    align-self: center; object-fit: contain; background: #f5f5f4;
+  }
+  .index-list li + li {border-top: 1px solid #e7e7e6}
+}
+@media (max-width: 520px) {
+  .index-item {grid-template-columns: minmax(0,1fr); gap: .25rem; padding: 1rem 0 1.35rem}
+  .index-thumb {grid-column: 1; grid-row: 1; margin-bottom: .55rem}
+  .index-name {grid-row: 2}
+  .index-chapter .index-grid {margin-top: .25rem}
+  .casehead .facts {row-gap: .8rem}
+  .casehead h1, .abouthead h1 {max-width: 100%}
+}
+
+.capabilities {margin-top: var(--section-gap)}
+.capabilities h2, .personality h2 {
+  margin: 0 0 clamp(1.4rem, 3.2vw, 3rem);
+  font: 600 clamp(1.75rem, 3.6vw, 3.4rem)/1.15 var(--font-family);
+  letter-spacing: -.035em;
+}
+.capability-notes, .personality {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+.capability-notes {margin: 0}
+.capability-notes > div {border-top: 1px solid var(--ink); padding-top: 1.2rem}
+.capability-notes dt {font: var(--type-company); letter-spacing: -.015em}
+.capability-notes dd {max-width: 39ch; margin: .8rem 0 0; font: var(--type-detail); color: var(--muted)}
+@media (max-width: 760px) {
+  .capability-notes, .personality {grid-template-columns: minmax(0,1fr); gap: 1.55rem}
+  .capability-notes > div {padding-top: .9rem}
+  .capability-notes dd {max-width: 60ch; margin-top: .4rem}
+}
+
+.personality {
+  align-items: start;
+  margin-top: var(--section-gap);
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(1.5rem,3.2vw,3rem);
+}
+.personality h2 {margin: 0}
+.personality p {grid-column: 2 / -1; margin: 0; font: var(--type-detail); text-wrap: pretty}
+@media (max-width: 760px) {
+  .personality {gap: 1rem}
+  .personality p {grid-column: 1; max-width: 60ch}
+}
+
+@media screen {
+  .home-edition .opening {padding-top: clamp(3rem, 7svh, 5.5rem)}
+  .opening-copy .opening-intro {max-width: min(100%, var(--intro-measure))}
+  .journey {
+    display: flow-root;
+    padding-top: clamp(5rem, 8vw, 8.5rem);
+  }
+  .journey-earth {
+    float: right;
+    position: relative;
+    z-index: 1;
+    width: min(46%, 33rem);
+    margin: calc(-1 * clamp(2.5rem, 4vw, 4rem)) 1.5% 1rem clamp(1.25rem, 4vw, 4rem);
+  }
+}
+.journey-earth [data-earth-stage] {
+  display: block; position: relative; width: 100%; aspect-ratio: 1.32;
+  background: white;
+  cursor: grab; touch-action: pan-y; outline-offset: -3px;
+}
+/* Keep the moving pen sharp. The surrounding geography dissolves into the page. */
+.journey-earth [data-earth-stage] canvas {
+  mask-image: radial-gradient(ellipse 49% 47% at center, black 22%, rgba(0,0,0,.92) 43%, rgba(0,0,0,.36) 71%, transparent 99%);
+}
+.journey-earth [data-earth-stage]::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  backdrop-filter: blur(2px);
+  mask-image: radial-gradient(ellipse 49% 47% at center, transparent 30%, black 83%);
+}
+.journey-earth [data-earth-stage]:active {cursor: grabbing}
+.journey-earth figcaption {
+  min-height: 44px; display: flex; align-items: center; justify-content: center;
+  gap: .65rem; color: #333; font: var(--type-caption); letter-spacing: .025em;
+}
+.earth-event {display: grid; gap: .12rem; text-align: center; text-wrap: balance}
+.earth-event [data-earth-year] {font-weight: 600; font-variant-numeric: tabular-nums}
+@media screen and (min-width: 1500px) {
+  .journey {position: relative}
+  .journey-earth {
+    position: absolute;
+    top: 0;
+    right: 3%;
+    width: min(43%, 31.5rem);
+    margin: 0;
+  }
+}
+@media screen and (max-width: 800px) {
+  .opening-copy {max-width: var(--entry-measure)}
+  .opening-copy .opening-intro {max-width: 100%; font: var(--type-copy)}
+}
+@media screen and (max-width: 767px) {
+  .home-edition .opening {padding-top: 2.25rem}
+  .journey {
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(2.25rem, 8vw, 4rem);
+  }
+  .journey-earth {
+    order: 1;
+    width: min(100%, var(--entry-measure));
+    margin: clamp(1.6rem, 6vw, 2.75rem) 0 0;
+  }
+  .journey-earth figcaption {min-height: 4.5rem; justify-content: flex-start}
+  .earth-event {text-align: start}
+}

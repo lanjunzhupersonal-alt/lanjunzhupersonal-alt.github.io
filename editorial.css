@@ -1,0 +1,282 @@
+:root {
+  --paper: #fff;
+  --ink: #2f2f2f;
+  --accent: var(--ink);
+  --muted: #555;
+  --rule: #d4d4d4;
+  --font-family: Helvetica, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, sans-serif;
+  --section-gap: clamp(6rem, 11.5vw, 12rem);
+  --left-edge: calc(50vw - 39.0625rem);
+  --right-edge: max(4rem, 9vw);
+  --shell: min(81rem, calc(100% - var(--left-edge) - var(--right-edge)));
+  --intro-measure: 65.625rem;
+  --type-copy: var(--type-detail);
+  --type-project: var(--type-caption);
+  --display-size: 8.75rem;
+  --type-display: 700 var(--display-size)/9.875rem var(--font-family);
+  --type-subheading: 400 3.375rem/4.375rem var(--font-family);
+  --type-intro: 400 2rem/2.9375rem var(--font-family);
+  --type-company: 400 1.5rem/2.375rem var(--font-family);
+  --type-detail: 400 1.0625rem/1.4375rem var(--font-family);
+  --type-signature: 700 1.0625rem/1.25rem var(--font-family);
+  --type-small: 400 0.875rem/1.25rem var(--font-family);
+  --type-caption: 400 0.75rem/1.1875rem var(--font-family);
+}
+@media (max-width: 1720px) {
+  :root {
+    --display-size: 7.875rem;
+    --type-display: 700 var(--display-size)/8.875rem var(--font-family);
+    --type-subheading: 400 3.125rem/4rem var(--font-family);
+    --type-intro: 400 1.875rem/2.6875rem var(--font-family);
+    --type-company: 400 1.375rem/2.25rem var(--font-family);
+    --type-detail: 400 0.9375rem/1.25rem var(--font-family);
+    --type-signature: 700 1rem/1.1875rem var(--font-family);
+    --type-small: 400 0.8125rem/1.1875rem var(--font-family);
+    --type-caption: 400 0.625rem/0.9375rem var(--font-family);
+    --left-edge: calc(50vw - 35.15625rem);
+    --intro-measure: 60rem;
+  }
+}
+@media (max-width: 1400px) {
+  :root {
+    --display-size: 7.25rem;
+    --type-display: 700 var(--display-size)/7.875rem var(--font-family);
+    --type-subheading: 400 2.75rem/3.625rem var(--font-family);
+    --type-intro: 400 1.5rem/2.0625rem var(--font-family);
+    --type-company: 400 1.375rem/2.25rem var(--font-family);
+    --type-detail: 400 0.9375rem/1.25rem var(--font-family);
+    --type-signature: 700 1rem/1.1875rem var(--font-family);
+    --type-small: 400 0.8125rem/1.1875rem var(--font-family);
+    --type-caption: 400 0.5625rem/0.875rem var(--font-family);
+    --left-edge: calc(50vw - 32.8125rem);
+    --intro-measure: 50rem;
+  }
+}
+@media (max-width: 1200px) {
+  :root {
+    --display-size: 5.25rem;
+    --type-display: 700 var(--display-size)/6.25rem var(--font-family);
+    --type-subheading: 400 2.25rem/3.25rem var(--font-family);
+    --type-intro: 400 1.25rem/1.8125rem var(--font-family);
+    --type-company: 400 1.0625rem/1.875rem var(--font-family);
+    --type-detail: 400 0.875rem/1.125rem var(--font-family);
+    --type-signature: 700 0.875rem/1.0625rem var(--font-family);
+    --type-small: 400 0.6875rem/1.0625rem var(--font-family);
+    --type-caption: 400 0.5625rem/0.875rem var(--font-family);
+    --left-edge: calc(5vw + 3.125rem);
+    --intro-measure: 45.3125rem;
+  }
+}
+@media (max-width: 990px) {
+  :root {
+    --left-edge: 4.6875rem;
+    --intro-measure: 70vw;
+    --type-copy: 400 1rem/1.375rem var(--font-family);
+    --type-project: var(--type-detail);
+  }
+}
+@media (max-width: 710px) {
+  :root {
+    --display-size: 4.25rem;
+    --type-display: 700 var(--display-size)/4.625rem var(--font-family);
+  }
+}
+@media (max-width: 500px) {
+  :root {
+    --display-size: 3.3125rem;
+    --type-display: 700 var(--display-size)/3.6875rem var(--font-family);
+    --type-subheading: 400 1.5625rem/2.0625rem var(--font-family);
+    --type-intro: 400 1rem/1.375rem var(--font-family);
+    --type-company: 400 0.9375rem/1.375rem var(--font-family);
+    --type-detail: 400 0.8125rem/1.0625rem var(--font-family);
+    --type-signature: 700 0.875rem/1.1875rem var(--font-family);
+    --type-small: 400 0.625rem/0.9375rem var(--font-family);
+    --type-caption: 400 0.5rem/0.75rem var(--font-family);
+    --left-edge: 2.5rem;
+    --right-edge: max(2.75rem, env(safe-area-inset-right));
+    --intro-measure: 78vw;
+  }
+}
+@media (max-width: 400px) {
+  :root {
+    --display-size: 3rem;
+    --type-display: 700 var(--display-size)/3.125rem var(--font-family);
+    --type-subheading: 400 1.5rem/2rem var(--font-family);
+    --type-detail: 400 0.75rem/1rem var(--font-family);
+    --intro-measure: 75vw;
+  }
+}
+html {scroll-padding-top: 2.5rem}
+body {background: var(--paper); color: var(--ink); font: var(--type-detail); letter-spacing: .5px; text-align: start}
+.shell {width: var(--shell); margin-inline: var(--left-edge) 0}
+a, button {-webkit-tap-highlight-color: transparent}
+a:focus-visible, button:focus-visible {outline: 2px solid currentColor; outline-offset: 4px}
+.sr-only {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+.has-read-progress::after {
+  content: ""; position: fixed; inset: 0 0 auto auto; z-index: 9;
+  width: 2px; height: 100vh; height: 100dvh; background: var(--ink);
+  transform-origin: center top; transform: scaleY(calc(.1 + .9 * var(--read-progress, 0)));
+  pointer-events: none;
+}
+
+.mast {position: relative; z-index: 3; padding-top: clamp(2.5rem, 7.8svh, 6.25rem); background: transparent}
+.signature {display: inline-flex; flex-direction: column; align-items: flex-start; gap: .14rem}
+.signature strong {font: var(--type-signature); text-transform: uppercase}
+.signature span {font: var(--type-detail)}
+.rail {
+  position: fixed; z-index: 6; top: clamp(2.5rem, 7.8svh, 6.25rem);
+  right: max(2.9vw, env(safe-area-inset-right)); display: flex;
+  flex-direction: column; align-items: center; gap: clamp(.55rem, 2.1vh, 1.4rem);
+}
+.rail a {
+  display: flex; align-items: center; justify-content: center; position: relative;
+  writing-mode: vertical-rl; text-orientation: mixed; min-width: 30px; min-height: 42px;
+  padding: 7px 4px; font: var(--type-small); text-transform: uppercase;
+}
+.rail a::after {content: ""; position: absolute; left: 1px; top: 7px; bottom: 7px; width: 1px; background: currentColor; opacity: .38; transform-origin: top; transition: transform .2s ease}
+.rail a:is(:hover,:focus-visible)::after {transform: scaleY(.55); opacity: 1}
+.rail a:focus-visible {outline-offset: 0}
+
+.opening {padding-top: clamp(2.5rem, 8svh, 6rem)}
+.opening-copy p, .narration, .exp-intro {
+  max-width: min(100%, var(--intro-measure)); font: var(--type-intro);
+  text-wrap: pretty;
+}
+.opening-copy p + p, .narration + .narration, .narration p + p {margin-top: .9em}
+.journey {padding-block: clamp(5rem, 11.8vw, 12rem) var(--section-gap)}
+.section-display, .end h2 {
+  font: var(--type-display); letter-spacing: 0;
+  margin-inline-start: 0; text-wrap: balance; overflow-wrap: anywhere;
+}
+.section-display .place {display: table; position: relative}
+.journey-line {display: block; max-width: 16ch}
+.journey-line .phrase {display: inline-block}
+.journey-line .former {position: relative}
+.former::after {
+  content: ""; position: absolute; left: -.008em; right: -.014em; top: 53%; height: .054em;
+  background: currentColor; transform-origin: left; transform: scaleX(1);
+}
+.scroll-enhanced .former::after {transform: scaleX(var(--crossed, 0)); transition: transform 1.5s cubic-bezier(.86,0,.07,1)}
+html:lang(zh-CN) .journey-line {max-width: 10em}
+.journey-caption {margin: 1rem 0 0; font: var(--type-detail); color: var(--muted)}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-enhanced .former::after {transform: scaleX(1); transition: none}
+}
+.narration {margin-top: clamp(2.4rem, 5.6vw, 6rem)}
+.narration h3 {margin: 0 0 .55em; font-size: 1em; font-weight: 650}
+.narration p + h3 {margin-top: 1.65em}
+.narration a {text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .16em}
+.narration a:hover {text-decoration-thickness: .085em}
+.chapter-top {display: grid; justify-items: start; gap: 1rem}
+.plain-link, .related a, .entry-link, .end-links a, .end-credit a {
+  font: var(--type-small); text-decoration: underline; text-underline-offset: .19em; text-decoration-thickness: 1px;
+}
+:is(.plain-link,.related a,.end-links a,.end-credit a):hover {text-decoration-thickness: 2px}
+.pdf-link small {font: inherit}
+
+.career-list {list-style: none; margin: clamp(3.5rem, 6vw, 6rem) 0 0; padding: 0}
+.career-entry {position: relative; width: min(100%, 40rem); scroll-margin-top: 4rem}
+.career-entry + .career-entry {margin-top: clamp(4rem, 7.5vw, 8rem)}
+.career-entry h3 {font: var(--type-company); text-wrap: pretty}
+.career-entry h3 a {text-decoration-thickness: 1px; text-underline-offset: .15em}
+.career-entry h3 a:is(:hover,:focus-visible) {text-decoration-line: underline}
+.entry-role, .entry-date, .micro, .copy, .end-credit, .index-info, .index-preview figcaption {font: var(--type-small)}
+.entry-role,.entry-date {font: var(--type-detail)}
+.entry-role {margin-top: .15em}
+.entry-date {color: var(--muted); font-variant-numeric: tabular-nums}
+.entry-desc, .ai-note {max-width: 100%; font: var(--type-copy); text-wrap: pretty}
+.entry-desc {margin-top: 1.18rem}
+.entry-desc:empty {display: none}
+.entry-desc + .entry-desc, .ai-note {margin-top: .85em}
+.related {display: grid; justify-items: start; gap: .18rem; list-style: none; padding: 0; margin: 1.15rem 0 0; font: var(--type-project); overflow-wrap: anywhere}
+.related a {font: inherit; text-decoration-color: #686868}
+.education {padding-top: var(--section-gap)}
+.endnotes, .end-links {display: grid; justify-items: start; gap: .6rem}
+.endnotes {margin-top: clamp(3rem, 5vw, 5rem)}
+
+.end {padding: var(--section-gap) 0 clamp(1.6rem,3.6vw,3.75rem); background: var(--paper); color: var(--ink)}
+.end h2 {max-width: 20ch}
+.end-note {margin-top: 2rem; max-width: min(100%, var(--intro-measure)); font: var(--type-intro)}
+.end-links {margin-top: 1.65rem}
+.end-links .mail {font: var(--type-small); overflow-wrap: anywhere}
+.end .copy {background: none; border: 0; text-decoration: underline; text-underline-offset: .2em; padding: 4px 0}
+.end .copy-status {position: static; margin: 0; color: var(--muted); font: var(--type-small)}
+.end .copy-status:empty {display: none}
+.end-credit {display: grid; justify-items: start; gap: .5rem; margin-top: clamp(3.5rem, 8vw, 8rem); color: var(--muted)}
+.end-credit a {font: inherit}
+
+.work-index {padding-top: clamp(4rem, 8vw, 8rem)}
+.index-intro {max-width:42rem;margin:clamp(1.25rem,3vw,2.5rem) 0 0;font:400 clamp(1.05rem,1.6vw,1.4rem)/1.55 var(--font-family);text-wrap:pretty}
+.index-chapter {margin-top:clamp(3rem,7vw,7rem);padding-top:clamp(1rem,2vw,2rem);border-top:1px solid var(--rule)}
+.index-chapter h2 {margin:0;font:600 clamp(1.45rem,2.8vw,2.6rem)/1.16 var(--font-family);letter-spacing:-.02em}
+.index-chapter .index-grid {margin-top:clamp(1.2rem,2.5vw,2.5rem)}
+.index-story {max-width:55ch;margin:0 0 1.25rem;font:400 1rem/1.65 var(--font-family);text-wrap:pretty}
+.index-grid {display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); gap: 6%; align-items: start; margin-top: clamp(3rem,6vw,6rem)}
+.index-list {list-style: none; padding: 0; margin: 0}
+.index-item {display: grid; grid-template-columns: minmax(0, 1fr); gap: .27rem .55rem; position: relative; padding: .65rem 0 1.55rem; align-items: baseline}
+.index-item:is(:hover,:focus-visible) .index-name {text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em}
+.index-name {font: var(--type-company); overflow-wrap: anywhere}
+.index-info {grid-column: 1; color: var(--muted); font: var(--type-detail)}
+.index-thumb {display: none}
+.index-preview {position: sticky; top: max(8vh, 2rem); padding-top: .5rem}
+.index-image {aspect-ratio: 1.6; background: #f4f4f3}
+.index-preview img {display: block; width: 100%; height: 100%; object-fit: contain}
+.index-preview figcaption {display: flex; flex-wrap: wrap; align-items: baseline; gap: .7rem; margin-top: .55rem; font: var(--type-small); color: var(--muted)}
+
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .read-reveal {transition: opacity .4s ease, transform .7s cubic-bezier(.22,.61,.36,1)}
+  .read-reveal.is-waiting {opacity: 0; transform: translateY(15px)}
+  .read-reveal:is(.is-revealed,:focus-within,:target), :target>.read-reveal, :target>.chapter-top>.read-reveal {
+    opacity: 1; transform: none;
+  }
+  .read-reveal:is(:focus-within,:target), :target>.read-reveal, :target>.chapter-top>.read-reveal {transition: none}
+}
+@media screen and (max-width: 760px) {
+  :root {--section-gap: clamp(5.5rem, 14vw, 7.5rem)}
+  .mast {padding-top: clamp(2rem,6svh,3.5rem)}
+  .rail {top: clamp(2rem,6svh,3.5rem); right: max(6px, env(safe-area-inset-right)); gap: .48rem}
+  .rail a {min-height: 34px; min-width: 28px; padding: 5px}
+  .opening {padding-top: clamp(2.2rem, 6.2svh, 3.7rem)}
+  .journey {padding-top: clamp(4.5rem,12vw,6rem)}
+  .related a {display: inline-block; padding-block: .24rem}
+  .career-list {margin-top: 2.7rem}
+  .index-grid {display: block}
+  .index-preview {display: none}
+  .index-item {grid-template-columns: minmax(0,1fr) minmax(48px,16%); column-gap: .45rem; padding: .6rem 0 1.5rem}
+  .index-thumb {display: block; width: 100%; aspect-ratio: 1.6; object-fit: contain; background: #f4f4f3; grid-column: 2; grid-row: 1 / 3; align-self: center}
+}
+/* At phone widths, allow an intact English word to set the maximum title size. */
+@media screen and (max-width: 500px) {
+  .career .section-display {--word-em: 5.63}
+  .education .section-display {--word-em: 5.13}
+  .casehead[data-project="global-commerce"] {--word-em: 6.73}
+  .casehead[data-project="kitchen-bellows"] {--word-em: 5.03}
+  html:lang(en) :is(.career .section-display,.education .section-display,.casehead[data-project] h1) {
+    font-size: min(var(--display-size), calc((100vw - var(--left-edge) - var(--right-edge)) / var(--word-em, 1)));
+  }
+}
+@media screen and (max-height: 450px) {
+  .rail {top: 8px; gap: 2px}
+  .rail a {min-height: 25px; padding-block: 2px}
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-enhanced .former::after {transform: scaleX(1); transition: none}
+}
+@media print {
+  .shell {width: 100%; margin-inline: 0}
+  .mast,.rail,.has-read-progress::after,.end h2,.end-note,.end .copy,.end .copy-status,.end-credit,.pdf-link,.endnotes {display: none!important}
+  .end {padding: 2mm 0; border-top: 1px solid #aaa}
+  .end-links {margin: 0}
+  .end-links .mail {font-size: 10pt}
+  .opening {padding: 0}
+  .opening-copy .sr-only {position: static; display: block; width: auto; height: auto; clip-path: none; margin: 0 0 2mm; font-size: 15pt}
+  .opening-copy p,.narration {font-size: 10pt}
+  .journey, .journey-earth, .capabilities, .personality {display: none}
+  .section-display {font-size: 16pt}
+  .career-list,.education {padding: 0; margin: 4mm 0}
+  .career-entry:nth-child(n) {width: 100%; padding: 2mm 0; margin: 0; break-inside: avoid}
+  .career-entry h3 {font-size: 11pt}
+  .entry-date,.entry-role,.entry-desc,.ai-note,.related,.related a {max-width: none; font-size: 9pt; line-height: 1.35; margin: 1mm 0}
+  .index-preview,.index-thumb {display: none}
+}
