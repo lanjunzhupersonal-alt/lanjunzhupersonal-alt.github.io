@@ -1,9 +1,23 @@
 const lang=document.documentElement.lang==='en'?'en':'zh';
-const query=new URLSearchParams(location.search);
-try {
-  if(query.has('lang')) localStorage.setItem('lanjun-language',lang);
-  else if(location.pathname==='/'&&localStorage.getItem('lanjun-language')==='zh') location.replace('zh/index.html'+location.hash);
-} catch {}
+const pageURL = new URL(location.href);
+const requestedLanguage = pageURL.searchParams.get('lang');
+let targetLanguage = lang;
+if (requestedLanguage === 'en' || requestedLanguage === 'zh') {
+  targetLanguage = requestedLanguage;
+  try { localStorage.setItem('lanjun-language', requestedLanguage); } catch {}
+} else if (!pageURL.searchParams.has('lang') && pageURL.pathname === '/') {
+  try { targetLanguage = localStorage.getItem('lanjun-language') || lang; } catch {}
+}
+
+if (targetLanguage !== lang && (targetLanguage === 'zh' || targetLanguage === 'en')) {
+  const alternate = document.querySelector('a.lang');
+  if (alternate) {
+    const destination = new URL(alternate.href);
+    destination.search = pageURL.search;
+    destination.hash = pageURL.hash;
+    location.replace(destination.href);
+  }
+}
 // Keep translated links usable with the keyboard and "open in new tab".
 const languageLinks = document.querySelectorAll('.lang');
 function updateLanguageLinks() {
