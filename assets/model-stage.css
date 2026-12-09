@@ -1,0 +1,17 @@
+/* Models share a quiet loading surface; project photographs belong to the case study. */
+:is(.ming-lab,.motion-lab,.bellows-lab) .model-status:not(:empty) {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  width:max-content; max-width:calc(100% - 2rem); padding:0; margin:0;
+  background:transparent; color:var(--muted,#555); text-align:center;
+  font:400 .875rem/1.5 var(--font-family,Helvetica,Arial,sans-serif);
+}
+:is(.ming-lab,.motion-lab,.bellows-lab) .model-status:empty {display:none}
+.bellows-lab .bl-options:has(button:disabled),
+.bellows-lab .bl-operate:has(input:disabled),
+.bellows-lab:has(.bl-operate input:disabled) .bl-tools,
+.motion-lab .mf-controls:has(.mf-hold:disabled),
+.motion-lab:has(.mf-hold:disabled) :is(.mf-guide,.mf-caption),
+.ming-lab .ma-toggle:disabled {visibility:hidden}
+.ming-lab[data-rendering="unavailable"] .mf-browse .model-status {
+  position:static;display:block;transform:none;margin:1rem auto;
+}
