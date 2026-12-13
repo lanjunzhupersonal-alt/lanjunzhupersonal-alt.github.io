@@ -7,7 +7,7 @@ const project = (street, x, y, z = 0) =>
 
 function paint(street) {
   const sheet = document.createElement('canvas');
-  sheet.width = street ? 2880 : 3280;
+  sheet.width = 3280;
   sheet.height = 2380;
   const c = sheet.getContext('2d');
   c.setTransform(2, 0, 0, 2, 1660, 1450);
@@ -185,7 +185,11 @@ export function createMap(canvas, street) {
   canvas.width = w * 2;
   canvas.height = h * 2;
   c.scale(2, 2);
-  return (position, target, focusX) => {
+  return (position, target, focusX, width = w, full = false) => {
+    if (canvas.width !== width * 2) {
+      canvas.width = width * 2;
+      c.scale(2, 2);
+    }
     // Keep tappable places still between discoveries. On the centre display,
     // frame the whole proposed trip only after the driver accepts it.
     const gap = target ? target.x - position : 0;
@@ -194,7 +198,7 @@ export function createMap(canvas, street) {
       ? Math.max(position - 242, Math.min(position + 242, 93 + 0.55 * focusX))
       : position + gap / 2;
     const [fx, fy] = project(street, focus, 0);
-    const ox = street ? 345 : target ? 376 : 336,
+    const ox = street ? (full ? width / 2 : 325) : target ? 376 : 336,
       oy = street ? 200 : target ? 182 : 249;
     const point = (x, y = 0) => {
       const [px, py] = project(street, x, y);
