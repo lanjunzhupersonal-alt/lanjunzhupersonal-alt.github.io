@@ -1,3 +1,5 @@
+import { GLTFLoader } from '../bellows-lab/three/GLTFLoader.js';
+import { RoomEnvironment } from '../bellows-lab/three/RoomEnvironment.js';
 import { district } from './district.js?v=mile4';
 import * as T from '../bellows-lab/three/three.module.min.js';
 import { metresPerUnit as unit } from './route.js?v=mile4';
@@ -76,10 +78,10 @@ function shell(parent, material, sections) {
   geo.computeVertexNormals();
   return part(parent, geo, material);
 }
-// ID.3 in metres. Rear-facing local +Z, axle centres 2.77 m apart.
+// Low-detail traffic and a temporary silhouette while the main car loads.
 function vehicle(primary) {
   const group = new T.Group();
-  const paint = finish(primary ? 0xf5f9ff : 0xb7c3ce, true);
+  const paint = finish(primary ? 0xe6aa24 : 0xb7c3ce, true);
   const dark = finish(primary ? 0x0c131e : 0x677786, true);
   const glass = finish(primary ? 0x263747 : 0x8390a1, true);
   const plastic = primary ? 0x202936 : 0x596777;
@@ -198,45 +200,6 @@ function vehicle(primary) {
   strip(dark, 0.077, 1.046, 1.97, 0.558, 0.022, 0.035, 0, -0.036);
   strip(finish(0xbbc6ce), 0, 0.472, 2.134, 0.556, 0.146, 0.012);
   strip(finish(0x2c3746), 0, 0.475, 2.142, 0.497, 0.116, 0.01);
-  if (primary) {
-    // Small enamel emblem on the hatch. Generated geometry, no external textures.
-    const silver = new T.MeshBasicMaterial({ color: 0xf5f7fa });
-    part(group, new T.TorusGeometry(0.071, 0.007, 8, 40), silver, 0, 0.861, 2.097);
-    function stroke(x1, y1, x2, y2) {
-      strip(
-        silver,
-        (x1 + x2) / 2,
-        0.861 + (y1 + y2) / 2,
-        2.1,
-        Math.hypot(x1 - x2, y1 - y2),
-        0.008,
-        0.003,
-        0,
-        Math.atan2(y2 - y1, x2 - x1),
-      );
-    }
-    for (const s of [-1, 1]) {
-      stroke(s * 0.031, 0.061, 0, 0.006);
-      stroke(s * 0.063, 0.024, s * 0.03, -0.053);
-      stroke(s * 0.03, -0.053, 0, -0.006);
-    }
-    const letters = document.createElement('canvas');
-    letters.width = 256;
-    letters.height = 64;
-    const ctx = letters.getContext('2d');
-    ctx.fillStyle = '#f4f7ff';
-    ctx.font = 'bold 54px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('I D . 3', 128, 53);
-    part(
-      group,
-      new T.PlaneGeometry(0.25, 0.063),
-      new T.MeshBasicMaterial({ map: new T.CanvasTexture(letters), transparent: true }),
-      0,
-      0.729,
-      2.093,
-    );
-  }
   return group;
 }
 function populate(scene) {
@@ -325,7 +288,7 @@ function populate(scene) {
     scene.add(mesh);
   }
 }
-export function createStreet(canvas, atlas) {
+export function createStreet(canvas, atlas, redraw) {
   const surface = document.createElement('canvas');
   const context = surface.getContext('webgl2', { antialias: true, alpha: false });
   if (!context) return null;
@@ -365,8 +328,40 @@ export function createStreet(canvas, atlas) {
   sun.shadow.bias = -0.00032;
   scene.add(sun);
   populate(scene);
-  const ego = vehicle(true),
+  const ego = new T.Group();
+  const preview = vehicle(true),
     other = vehicle(false);
+  ego.add(preview);
+  const wheels = [];
+  const axle = new T.Vector3(1, 0, 0),
+    spin = new T.Quaternion();
+  // One instance for the two cameras. Local -Z is forward, Y=0 is road level.
+  new GLTFLoader()
+    .loadAsync(new URL('id4.glb', import.meta.url).href)
+    .then(({ scene: model }) => {
+      const room = new RoomEnvironment();
+      const pmrem = new T.PMREMGenerator(renderer);
+      const reflection = pmrem.fromScene(room, 0.045).texture;
+      room.dispose();
+      pmrem.dispose();
+      model.traverse((node) => {
+        node.layers.set(1);
+        if (node.isMesh) {
+          node.material.envMap = reflection;
+          node.material.envMapIntensity = node.material.name === 'glass' ? 0.35 : 0.55;
+        }
+      });
+      for (const wheel of model.children.slice(1)) {
+        wheels.push({ wheel, rest: wheel.quaternion.clone() });
+      }
+      ego.remove(preview);
+      ego.add(model);
+      shadow(ego, 3.67, 7.15);
+      shadow(ego, 2.92, 6.64);
+      ego.traverse((o) => o.layers.set(1));
+      redraw();
+    })
+    .catch((error) => console.warn('ID.4 model unavailable', error));
   scene.add(ego);
   // Separate depth pass on the map keeps the vehicle readable behind a tall facade.
   ego.traverse((child) => child.layers.set(1));
@@ -462,6 +457,8 @@ export function createStreet(canvas, atlas) {
     ego.position.copy(start);
     ego.scale.setScalar(1);
     ego.rotation.y = pose.heading;
+    spin.setFromAxisAngle(axle, (-odometer * unit) / 0.378);
+    for (const { wheel, rest } of wheels) wheel.quaternion.multiplyQuaternions(spin, rest);
     const rear = new T.Vector3(0, 0, 1).applyQuaternion(ego.quaternion);
     camera.position.copy(start).addScaledVector(rear, 8.96);
     camera.position.x += 1.15 * rear.z;

@@ -243,7 +243,7 @@ export function createMap(canvas, street) {
       c.shadowOffsetY = 4;
       for (const [a, b, width, height, r, color] of [
         [-23, -9, 46, 21, 7, '#4c483e'],
-        [-23, -11, 46, 20, 7, '#f8fbff'],
+        [-23, -11, 46, 20, 7, '#e6aa24'],
         [-17, -10, 31, 18, 6, '#293542'],
         [-9, -9, 20, 16, 4, '#121d29'],
         [13, -9, 6, 16, 2, '#101923'],

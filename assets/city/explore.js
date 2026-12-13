@@ -1,6 +1,6 @@
 import { createDrive, metresPerUnit } from './route.js?v=mile4';
-import { createStreet } from './street.js?v=mile4';
-import { createMap } from './map.js?v=mile4';
+import { createStreet } from './street.js?v=id4a';
+import { createMap } from './map.js?v=id4a';
 
 const zh = document.documentElement.lang.startsWith('zh');
 const t = (cn, en) => (zh ? cn : en);
@@ -198,7 +198,11 @@ const film = find('video'),
   list = find('.drive-list');
 const driverMap = createMap(driver.querySelector('canvas'), false);
 const drive = createDrive();
-const streetScene = createStreet(driver.querySelector('canvas'), passenger.querySelector('canvas'));
+const streetScene = createStreet(
+  driver.querySelector('canvas'),
+  passenger.querySelector('canvas'),
+  draw,
+);
 let perspective = !!streetScene;
 btn('perspective').hidden = !streetScene;
 const trip = find('.drive-trip');
