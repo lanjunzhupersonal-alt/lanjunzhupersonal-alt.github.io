@@ -154,70 +154,52 @@
   display: block;
 }
 
-.drive-driver > canvas {
-  margin-left: 10.4%;
-  width: 89.6%;
+.drive-driver {
+  --card-radius: 1.55cqw;
+  --button-radius: 1.18cqw;
 }
-.drive-rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
+.drive-passenger {
+  --card-radius: 1.05cqw;
+  --button-radius: 0.82cqw;
+}
+#city [data-action='perspective'],
+#city [data-action='list'],
+#city [data-action='toggle-film'] {
   position: absolute;
-  inset: 0 0 0 auto;
-  background: linear-gradient(160deg, #16202b, #0d121b);
-  color: #e8edf4;
-  z-index: 4;
-  width: 6.95%;
-  font: 500 1.9cqw/1 system-ui;
+  color: #172539;
+  background: #fffffff2;
+  box-shadow: 0 0.35em 1em #142a4424;
+  border-radius: var(--card-radius);
+  font-size: 2.5cqw;
+  width: 5.7cqw;
+  height: 5.7cqw;
+  bottom: 4%;
+  z-index: 2;
 }
-.drive-driver .drive-rail {
-  inset: 0 auto 0 0;
-  width: 10.4%;
-  font-size: 2.85cqw;
+#city [data-action='perspective'] {
+  top: 5%;
+  right: 3%;
+  font-size: 3cqw;
+  font-weight: 650;
+  height: 8.6cqw;
+  width: 10cqw;
 }
-.drive-status {
-  display: flex;
-  gap: 0.3em;
-  align-items: center;
-  opacity: 0.88;
+#city [data-action='list'] {
+  left: 1.5%;
 }
-#city .drive-status svg {
-  width: 1.03em;
-  height: 1.03em;
+#city [data-action='toggle-film'] {
+  right: 1.5%;
 }
-#city .drive-rail button {
-  width: 80%;
-  aspect-ratio: 1;
-  border-radius: 28%;
-  font-size: 1.08em;
+#city .drive-passenger:not(.map-only) [data-action='toggle-film'] {
+  right: 31%;
 }
-#city .drive-rail button svg {
-  width: 1.6em;
-  height: 1.6em;
-  stroke-width: 1.55;
+#city .drive-district:has(.drive-list:not([hidden])) > :is(button, .drive-step) {
+  visibility: hidden;
 }
-#city .drive-rail button:hover {
-  background: #ffffff1d;
+#city [data-action='list'] svg {
+  width: 1.18em;
+  height: 1.18em;
 }
-#city .drive-rail [data-action='perspective'] {
-  border: 1px solid #ffffff54;
-  border-radius: 34%;
-  width: 71%;
-  font-weight: 600;
-}
-#city .drive-driver:not(:has(.drive-trip:not([hidden]))) [data-action='navigation'],
-#city .drive-driver:has(.drive-trip:not([hidden])) [data-action='trip'],
-#city .drive-passenger:not(:has(.drive-list:not([hidden]))) [data-action='explore'],
-#city .drive-passenger:has(.drive-list:not([hidden])) [data-action='list'] {
-  color: #5ddcfe;
-  background: #173647;
-}
-#city .drive-rail [data-action='navigation'] svg {
-  fill: currentColor;
-  stroke-width: 1;
-}
-#city .drive-rail [data-action='list'].has-saves svg,
 #city [data-action='save'][aria-pressed='true'] svg {
   fill: #ff5972;
   color: #ff5972;
@@ -227,13 +209,13 @@
   color: #19222b;
   background: #fffffff2;
   backdrop-filter: blur(15px);
-  border-radius: 2.6cqw;
+  border-radius: var(--card-radius);
   box-shadow: 0 0.6cqw 2.3cqw #25395221;
   line-height: 1.28;
 }
 .drive-turn,
 .drive-destination {
-  left: 13.2%;
+  left: 3%;
   padding: 1.5cqw 2.1cqw;
   font-size: 3cqw;
   font-variant-numeric: tabular-nums;
@@ -249,8 +231,9 @@
     inset 0 0 0 1px #ffffff26,
     0 0.7cqw 2cqw #142a4430;
 }
-.drive-driver:has(.drive-request:not([hidden]), .drive-trip:not([hidden])) .drive-turn,
-.drive-driver:has(.drive-trip:not([hidden])) .drive-destination {
+#city
+  .drive-driver:has(.drive-request:not([hidden]))
+  :is(.drive-turn, [data-action='perspective']) {
   visibility: hidden;
 }
 #city .drive-turn svg {
@@ -274,14 +257,38 @@
 }
 .drive-driver .drive-destination {
   bottom: 5%;
-  max-width: 33.5%;
+  max-width: 38%;
+  padding: 0;
   background: #ffffffed;
   box-shadow: 0 0.4cqw 2cqw #152a4120;
 }
-.drive-destination span {
+#city [data-action='trip'] {
+  width: 100%;
+  padding: 1.5cqw 2cqw;
+  text-align: left;
+  justify-content: space-between;
+  gap: 1cqw;
+}
+#city [data-action='trip'] svg {
+  height: 1em;
+  width: 1em;
+  transform: rotate(-90deg);
+  color: #546375;
+}
+#city [data-action='trip'][aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.drive-summary,
+.drive-trip {
   font-size: 2.72cqw;
   font-weight: 500;
   color: #39485a;
+}
+.drive-trip {
+  display: block;
+  border-top: 1px solid #1725391a;
+  margin-inline: 2cqw;
+  padding-block: 1.4cqw;
 }
 .drive-destination b {
   font-size: 3.05cqw;
@@ -293,11 +300,10 @@
   line-height: 1.24;
   text-wrap: balance;
 }
-.drive-driver .drive-request,
-.drive-driver .drive-trip {
+.drive-driver .drive-request {
   top: 5%;
-  left: 13.2%;
-  width: 83.8%;
+  left: 3%;
+  width: 94%;
   padding: 2.4cqw 2.7cqw;
   font-size: 3.53cqw;
   box-shadow:
@@ -307,21 +313,16 @@
   background: linear-gradient(115deg, #132b42f7, #162336eb);
   z-index: 3;
 }
-.drive-request small,
-.drive-trip small,
-.drive-trip span {
+.drive-request small {
   font-size: 2.72cqw;
   color: #cedcea;
 }
-.drive-request strong,
-.drive-trip strong {
+.drive-request strong {
   display: block;
   margin: 0.65cqw 0 2cqw;
   line-height: 1.24;
 }
-.drive-trip strong {
-  margin-bottom: 0.55cqw;
-}
+
 .drive-request > div,
 .drive-actions {
   display: flex;
@@ -330,7 +331,7 @@
 #city .drive-request button {
   flex: 1;
   font-size: 3.07cqw;
-  border-radius: 2.35cqw;
+  border-radius: var(--button-radius);
   background: #ffffff18;
   color: white;
   height: 8.35cqw;
@@ -341,7 +342,7 @@
   color: #0c2239;
 }
 .drive-district {
-  width: 93.05%;
+  width: 100%;
   height: 100%;
   position: relative;
   overflow: hidden;
@@ -388,7 +389,7 @@
   color: #161719;
   padding: 0 1.55cqw 0 0.85cqw;
   height: 4.85cqw;
-  border-radius: 5cqw;
+  border-radius: var(--card-radius);
   box-shadow: 0 0.6cqw 2cqw #2537453b;
 }
 #city .drive-district > [data-action^='pin'][aria-pressed='true'] svg {
@@ -413,7 +414,7 @@
   color: #394756;
   height: 3.9cqw;
   padding: 0 1.16cqw;
-  border-radius: 4cqw;
+  border-radius: var(--button-radius);
   box-shadow: 0 0.2cqw 0.6cqw #1b27361c;
   font-weight: 600;
 }
@@ -438,7 +439,7 @@
 .drive-message {
   position: absolute;
   z-index: 2;
-  border-radius: 8cqw;
+  border-radius: var(--card-radius);
   background: #ffffffed;
   backdrop-filter: blur(14px);
   box-shadow: 0 0.45cqw 1.7cqw #203a5133;
@@ -449,7 +450,7 @@
 }
 
 .drive-passenger:not(.map-only) .drive-list {
-  right: 32.7%;
+  right: 30%;
 }
 .drive-passenger:not(.map-only) .drive-step {
   left: 35%;
@@ -477,7 +478,6 @@
 }
 .drive-list {
   inset: 3%;
-  border-radius: 2.3cqw;
   display: flex;
   flex-direction: column;
   padding: 1cqw 2.2cqw;
@@ -532,9 +532,9 @@
   position: absolute;
   top: 3.7%;
   bottom: 3.7%;
-  right: 8.35%;
+  right: 1.5%;
   width: 26.9%;
-  border-radius: 2.35cqw;
+  border-radius: var(--card-radius);
   box-shadow: 0 0.4cqw 1.7cqw #151f323d;
   background: #373833;
   color: white;
@@ -603,7 +603,7 @@
   height: 5.28cqw;
   font-size: 1.94cqw;
   font-weight: 600;
-  border-radius: 7cqw;
+  border-radius: var(--button-radius);
 }
 #city [data-action='save'] {
   width: 5.28cqw;
@@ -685,13 +685,9 @@
     left: 13.6%;
     width: 33.45%;
   }
-  .drive-preview canvas:nth-child(2) {
-    left: 47.9%;
-    width: 34.3%;
-  }
   .drive-preview canvas:last-child {
-    left: 82.2%;
-    width: 15.4%;
+    left: 47.9%;
+    width: 49.7%;
   }
   #city [data-action='both'],
   #city[data-view='driver'] .drive-passenger,
@@ -726,30 +722,34 @@
     background: #eef1f4;
     aspect-ratio: auto;
   }
-  #city .drive-driver .drive-rail button {
-    width: 100%;
-    height: 18%;
-    border-radius: 18%;
-    font-size: 3.36cqw;
-  }
-  #city .drive-driver .drive-rail [data-action='perspective'] {
-    border: none;
+  .drive-passenger {
+    --card-radius: 1.85cqw;
+    --button-radius: 1.55cqw;
   }
   .drive-driver .drive-turn,
   .drive-driver[data-mode='3d'] .drive-destination {
     font-size: 3.1cqw;
   }
-  .drive-passenger .drive-rail {
-    position: relative;
-    flex-direction: row;
-    inset: auto;
-    order: 3;
-    width: 100%;
-    height: 12cqw;
-    font-size: 3.8cqw;
+  #city [data-action='list'],
+  #city [data-action='toggle-film'] {
+    width: 9cqw;
+    height: 9cqw;
+    font-size: 4.25cqw;
   }
-  #city .drive-passenger .drive-rail button {
-    width: 11cqw;
+  #city [data-action='list'] {
+    left: 2.3%;
+  }
+  #city .drive-passenger:not(.map-only) [data-action='toggle-film'],
+  #city .drive-passenger [data-action='toggle-film'] {
+    right: 2.3%;
+  }
+  .drive-passenger.map-only .drive-district {
+    aspect-ratio: 1;
+  }
+  #city
+    .drive-passenger.map-only
+    :is(.drive-step, [data-action='list'], [data-action='toggle-film']) {
+    bottom: 2.3%;
   }
   .drive-passenger:not(.map-only) .drive-list {
     right: 3%;

@@ -295,17 +295,17 @@ export function createStreet(canvas, atlas, redraw) {
   const renderer = new T.WebGLRenderer({ canvas: surface, context, antialias: true });
   const dpr = window.devicePixelRatio > 1 ? 1.75 : 1.5;
   const H = Math.round(386 * dpr);
-  renderer.setSize(Math.round(932 * dpr), H, false);
+  renderer.setSize(Math.round(990 * dpr), H, false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const aerial = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1400);
   const map = atlas.getContext('2d');
-  const driverWidth = Math.round(600 * dpr);
+  const driverWidth = Math.round(674 * dpr);
   const fog = new T.FogExp2(0xf5f8fc, 0.024);
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(43, 600 / 386, 0.15, 115);
+    camera = new T.PerspectiveCamera(43, 674 / 386, 0.15, 115);
   renderer.setClearColor(0xf5f8fc);
 
   scene.add(new T.HemisphereLight(0xfffdf9, 0xb8c5db, 2.15));
@@ -522,7 +522,7 @@ export function createStreet(canvas, atlas, redraw) {
       out.drawImage(surface, 0, 0, driverWidth, H, 0, 0, 674, 386);
     }
     scene.fog = null;
-    const panelWidth = width === 932 && !full ? 632 : width;
+    const panelWidth = width === 990 && !full ? 690 : width;
     // As the museums change sides, a gentle orbit reveals their street-facing entrances.
     const west = T.MathUtils.smoothstep(pose.x, 275, 373);
     const yaw = pose.heading + 0.49 - west * 1.07,

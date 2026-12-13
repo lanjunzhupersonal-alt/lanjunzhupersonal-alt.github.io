@@ -1,5 +1,5 @@
 import { createDrive, metresPerUnit } from './route.js?v=mile4';
-import { createStreet } from './street.js?v=id4a';
+import { createStreet } from './street.js?v=wide6';
 import { createMap } from './map.js?v=id4a';
 
 const zh = document.documentElement.lang.startsWith('zh');
@@ -85,13 +85,9 @@ const places = [
 // Video order follows the car's progression down Fifth Avenue.
 places.sort((a, b) => a.x - b.x);
 const icons = {
-  wifi: 'M2 8a16 16 0 0 1 20 0M5.5 11.5a10.5 10.5 0 0 1 13 0M9 15a5 5 0 0 1 6 0M12 18.5v.1',
-  bluetooth: 'm6 6 12 12-6 4V2l6 4L6 18',
-  compass: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 8l-2.5 5.5L8 16l2.5-5.5Z',
-  film: 'M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2ZM10 9l5 3-5 3Z',
-  flag: 'M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0',
-  car: 'M3 16V10L6 4h12l3 6v6M3 16h18M3 10h18M6 13h2m8 0h2M4 16v3h2v-3m12 0v3h2v-3',
-
+  expand: 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+  collapse: 'M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5',
+  saved: 'M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z',
   heart:
     'M20.8 5.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z',
   museum: 'M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
@@ -125,27 +121,20 @@ const tabs =
   button('driver', driverLabel, null, driverLabel) +
   button('passenger', passengerLabel, null, passengerLabel);
 
-const statusIcons = '<div class="drive-status">' + icon('wifi') + icon('bluetooth') + '</div>';
 const mapLabel = t('切换到 2D 地图', 'Switch to 2D map');
 const streetLabel = t('切换到 3D 跟车视角', 'Switch to 3D drive');
-const routeLabel = t('查看当前行程', 'Trip details');
-const exploreLabel = t('沿途探索', 'Explore nearby');
-const toggleFilm = t('收起短片', 'Hide video');
+const expandLabel = t('展开地图', 'Expand map');
 root.innerHTML = `
  <div class="drive-scene">
  <div class="drive-cabin"><span class="drive-speed" aria-hidden="true">24</span>
    <div class="drive-screen drive-driver" role="group" aria-label="${driverLabel}">
-    <nav class="drive-rail" aria-label="${driverLabel}">
-      ${statusIcons}
-      ${button('perspective', mapLabel, null, '2D')}
-      ${button('navigation', t('回到导航', 'Show navigation'), 'route')}
-      ${button('trip', routeLabel, 'flag')}
-      <span>21°</span>
-    </nav>
     <canvas aria-hidden="true"></canvas>
     <div class="drive-turn"></div>
-    <div class="drive-destination"></div>
-    <div class="drive-trip" hidden></div>
+    ${button('perspective', mapLabel, null, '2D')}
+    <div class="drive-destination">
+      <button type="button" data-action="trip" aria-expanded="false" aria-controls="drive-streets" title="${t('行程详情', 'Trip details')}"><span class="drive-summary"></span>${icon('next')}</button>
+      <span id="drive-streets" class="drive-trip" hidden></span>
+    </div>
     <div class="drive-request" hidden role="group">
       <small>${t('副驾请求更改目的地', 'Passenger requests a new destination')}</small>
       <strong></strong>
@@ -159,6 +148,8 @@ root.innerHTML = `
      ${places.map((place, i) => button('pin-' + i, place.name, place.id === 'reservoir' ? 'tree' : 'museum', '<span>' + place.pin + '</span>')).join('')}
 
      <div class="drive-step">${button('prev', t('上一个地点', 'Previous place'), 'back')}<span></span>${button('next', t('下一个地点', 'Next place'), 'next')}</div>
+     ${button('list', savedLabel, 'saved')}
+     ${button('toggle-film', expandLabel, 'expand')}
      <div class="drive-list" hidden><div><strong>${savedLabel}</strong>${button('close', t('关闭收藏', 'Close list'), 'close')}</div><div class="drive-items"></div></div>
     </div>
     <div class="drive-film">
@@ -170,13 +161,6 @@ root.innerHTML = `
      <div class="drive-actions">${button('save', t('收藏', 'Save'), 'heart')}${button('go', t('直接前往', 'Go now'), 'route', '<span></span>')}</div>
      </div>
     </div>
-    <nav class="drive-rail" aria-label="${passengerLabel}">
-      ${statusIcons}
-      ${button('toggle-film', toggleFilm, 'film')}
-      ${button('explore', exploreLabel, 'compass')}
-      ${button('list', savedLabel, 'heart')}
-      <span>21°</span>
-    </nav>
     <div class="drive-message"></div>
    </div>
  </div></div>
@@ -206,17 +190,23 @@ const streetScene = createStreet(
 let perspective = !!streetScene;
 btn('perspective').hidden = !streetScene;
 const trip = find('.drive-trip');
+function setTrip(open) {
+  trip.hidden = !open;
+  btn('trip').setAttribute('aria-expanded', open);
+  if (open) directions();
+}
 function changeView() {
   driver.dataset.mode = perspective ? '3d' : '2d';
   btn('perspective').textContent = perspective ? '2D' : '3D';
   nameButton(btn('perspective'), perspective ? mapLabel : streetLabel);
-  trip.hidden = true;
+  setTrip(false);
   draw();
 }
 function showVideo(show) {
   passenger.classList.toggle('map-only', !show);
-  nameButton(btn('toggle-film'), show ? toggleFilm : t('展开短片', 'Show video'));
-  btn('toggle-film').setAttribute('aria-pressed', show);
+  const toggle = btn('toggle-film');
+  nameButton(toggle, show ? expandLabel : t('恢复短片', 'Show video'));
+  toggle.innerHTML = icon(show ? 'expand' : 'collapse');
   draw();
   syncFilm();
 }
@@ -258,40 +248,41 @@ const preview = document.createElement('div');
 preview.className = 'drive-preview';
 preview.setAttribute('aria-hidden', 'true');
 preview.innerHTML =
-  '<canvas width="674" height="386"></canvas><canvas width="690" height="386"></canvas><canvas width="300" height="386"></canvas>';
-const [miniNav, miniMap, miniFilm] = Array.from(preview.children, (c) => c.getContext('2d'));
+  '<canvas width="674" height="386"></canvas><canvas width="990" height="386"></canvas>';
+const [miniNav, miniMap] = Array.from(preview.children, (c) => c.getContext('2d'));
+let carY = 193;
 function overview() {
   if (!mobile.matches) return;
   miniNav.drawImage(driver.querySelector('canvas'), 0, 0, 674, 386);
-  miniNav.fillStyle = '#101620';
-  miniNav.fillRect(0, 0, 70, 386);
-  miniNav.fillStyle = 'white';
-  miniNav.font = '600 25px system-ui';
-  miniNav.fillText(perspective ? '2D' : '3D', 14, 119);
-  miniNav.fillStyle = '#52dcff';
-  miniNav.fillRect(19, 175, 32, 32);
-
-  miniMap.drawImage(passenger.querySelector('canvas'), 0, 0, 690, 386);
-  miniFilm.fillStyle = '#101620';
-  miniFilm.fillRect(0, 0, 300, 386);
-  if (film.readyState >= 2) miniFilm.drawImage(film, 0, 0, 239, 386);
-  miniFilm.fillStyle = '#52dcff';
-  miniFilm.fillRect(252, 175, 32, 32);
+  const map = passenger.querySelector('canvas');
+  const full = passenger.classList.contains('map-only');
+  const w = full || !stacked.matches ? 990 : 690;
+  const h = (w * map.height) / map.width;
+  // Keep the car in frame when cropping a square phone map to the cockpit.
+  const top = Math.min(0, Math.max(386 - h, 246 - (carY * h) / 386));
+  miniMap.drawImage(map, 0, top, w, h);
+  if (!full) {
+    miniMap.fillStyle = '#101620';
+    miniMap.fillRect(690, 0, 300, 386);
+    if (film.readyState >= 2) miniMap.drawImage(film, 690, 0, 300, 386);
+  }
   miniNav.fillStyle = '#112233ed';
   miniNav.beginPath();
-  miniNav.roundRect(90, 23, pending ? 550 : 237, 69, 15);
+  miniNav.roundRect(20, 23, pending ? 550 : 237, 69, 9);
   miniNav.fill();
   miniNav.fillStyle = 'white';
   miniNav.font = '600 29px system-ui';
   miniNav.fillText(
     pending ? t('副驾请求更改目的地', 'New destination request') : drive.pose.road,
-    108,
+    38,
     66,
   );
   pins.forEach((pin, i) => {
+    const x = (parseFloat(pin.style.left) * w) / 100;
+    if (!full && x >= 690) return;
     miniMap.fillStyle = active === places[i] ? '#f44a82' : '#fff';
     miniMap.beginPath();
-    miniMap.arc(parseFloat(pin.style.left) * 6.9, parseFloat(pin.style.top) * 3.86, 17, 0, 7);
+    miniMap.arc(x, top + (parseFloat(pin.style.top) * h) / 100, 17, 0, 7);
     miniMap.fill();
   });
 }
@@ -338,7 +329,7 @@ function updateActions() {
   const heart = saved.has(active.id);
   btn('save').setAttribute('aria-pressed', heart);
   nameButton(btn('save'), heart ? t('取消收藏', 'Unsave') : t('收藏', 'Save'));
-  btn('list').classList.toggle('has-saves', !!saved.size);
+  if (!list.hidden) renderList();
   const label = pending
     ? t('等待确认', 'Pending')
     : active === destination
@@ -380,16 +371,16 @@ function slide(direction) {
     );
   }
 }
-function choose(place, manual = false, direction = 1) {
+function choose(place, manual = false, direction = 0) {
   list.hidden = true;
   updatePlay();
   if (manual) {
-    if (passenger.classList.contains('map-only')) showVideo(true);
+    if (!direction && passenger.classList.contains('map-only')) showVideo(true);
     manualUntil = performance.now() + 11000;
     find('.drive-message').textContent = '';
   }
   if (place !== active) {
-    if (active) slide(direction);
+    if (active && !passenger.classList.contains('map-only')) slide(direction || 1);
     active = place;
     follow(place);
     pins.forEach((pin, i) => pin.setAttribute('aria-pressed', places[i] === place));
@@ -408,6 +399,9 @@ function openList() {
   find('.drive-message').textContent = '';
   list.hidden = false;
   updatePlay();
+  renderList();
+}
+function renderList() {
   find('.drive-items').innerHTML =
     places
       .map((p, i) =>
@@ -430,25 +424,29 @@ function openList() {
 }
 function draw() {
   const full = passenger.classList.contains('map-only');
-  const width = stacked.matches ? 690 : 932;
+  const square = full && stacked.matches;
+  const width = stacked.matches ? (square ? 386 : 690) : 990;
   if (!perspective) driverMap(drive);
   const point = streetScene
     ? streetScene(drive, perspective, focusPlace, width, full)
     : passengerMap(drive, focusPlace.x, width, full);
-  const edge = full || stacked.matches ? width : 632;
+  const edge = full || stacked.matches ? width : 690;
+  const scaleY = square ? 386 / 690 : 1;
   const selected = places.indexOf(active);
   const [cx, cy] = point(drive.pose.x, drive.pose.y, 0);
-  const inset = stacked.matches ? 101 : 92;
+  carY = cy;
+  const inset = square ? 57 : stacked.matches ? 101 : 92;
   const reserved = [
     [cx, cy - 10, 46, 38],
-    [edge / 2, 342, 95, 33],
+    // Keep landmark labels above the map controls.
+    [edge / 2, 386, edge / 2, 76 * scaleY],
   ];
   // Reserve clear space for the car, the landmark callout and the film scrubber.
   // A place beyond the viewport becomes a directional shortcut at the edge.
   const order = places
     .map((p, i) => {
       const [x, y] = point(p.x, p.y, p.height);
-      return { i, x, y: y - (streetScene ? 49 : 63) };
+      return { i, x, y: y - (streetScene ? 49 : 63) * scaleY };
     })
     .sort(
       (a, b) =>
@@ -458,11 +456,13 @@ function draw() {
   for (const { i, x, y } of order) {
     const pin = pins[i],
       current = selected === i;
-    const half = current ? inset : inset - 12;
+    const half = current ? inset : inset - 12 * scaleY;
     const fits = (u, v) =>
-      !reserved.some(([rx, ry, w, h]) => Math.abs(rx - u) < half + w && Math.abs(ry - v) < h + 32);
+      !reserved.some(
+        ([rx, ry, w, h]) => Math.abs(rx - u) < half + w && Math.abs(ry - v) < h + 32 * scaleY,
+      );
     const left = Math.min(edge - inset, Math.max(inset, x));
-    const top = Math.max(41, Math.min(298, y));
+    const top = Math.max(41 * scaleY, Math.min(386 - 112 * scaleY, y));
     let location = [left, top];
     let clipped = !current && (y < 25 || y > 315 || x < 47 || x > edge - 47 || !fits(left, top));
     if (current && !fits(left, top)) {
@@ -479,12 +479,12 @@ function draw() {
     if (clipped) {
       const options = [];
       for (const u of [edge - inset, inset, edge / 2])
-        for (const v of [36, 347, 109, 274, 184]) if (fits(u, v)) options.push([u, v]);
+        for (let v = 36 * scaleY; v < 310; v += 72 * scaleY) if (fits(u, v)) options.push([u, v]);
       const cost = ([u, v]) => Math.hypot(x - u, y - v);
       location = options.sort((u, v) => cost(u) - cost(v))[0] || [inset, 37];
       pin.style.setProperty('--bearing', Math.atan2(y - location[1], x - location[0]) + 'rad');
     }
-    reserved.push([...location, half, current ? 31 : 27]);
+    reserved.push([...location, half, (current ? 31 : 27) * scaleY]);
     pin.classList.toggle('edge', clipped);
     pin.style.left = (location[0] * 100) / width + '%';
     pin.style.top = location[1] / 3.86 + '%';
@@ -499,9 +499,6 @@ function directions() {
   const metres = destination ? remaining * metresPerUnit : 4600 - (pose.x + 40) * metresPerUnit;
   const minutes = Math.ceil(metres / 310);
   const dest = destination?.name || t('纽约中央车站', 'Grand Central Terminal');
-  const info = arrived
-    ? t('已到达目的地', 'Destination reached')
-    : minutes + t(' 分钟', ' min') + ' · ' + distance(metres);
   const action = arrived
     ? t('已到达', 'Arrived')
     : turn
@@ -521,24 +518,22 @@ function directions() {
     '</span></div>';
   const guide = find('.drive-turn');
   if (guide.innerHTML !== html) guide.innerHTML = html;
-  const label = find('.drive-destination');
-  const eta = arrived ? '' : '<b>' + minutes + t(' 分钟', ' min') + '</b> · ' + distance(metres);
-  const summary = (eta ? '<span>' + eta + '</span>' : '') + '<strong>' + dest + '</strong>';
+  const label = find('.drive-summary');
+  const eta = arrived
+    ? t('已到达', 'Arrived')
+    : '<b>' + minutes + t(' 分钟', ' min') + '</b> · ' + distance(metres);
+  const summary = '<span>' + eta + '</span><strong>' + dest + '</strong>';
   if (label.innerHTML !== summary) label.innerHTML = summary;
   if (trip.hidden) return;
-  const details =
-    '<small>' +
-    t('当前行程', 'Current trip') +
-    '</small><strong>' +
-    dest +
-    '</strong><span>' +
-    pose.road +
-    ' · ' +
-    info +
-    '</span>';
+  const roads = [pose.road];
+  for (const step of steps) {
+    if (step.onto && step.onto !== roads[roads.length - 1]) roads.push(step.onto);
+  }
+  const details = roads.join(' → ');
   if (trip.innerHTML !== details) trip.innerHTML = details;
 }
 function updatePlay() {
+  btn('list').setAttribute('aria-expanded', !list.hidden);
   root.classList.toggle('driving', playing && !pending && list.hidden);
 
   btn('play').hidden = arrived;
@@ -614,26 +609,10 @@ root.addEventListener('click', (e) => {
       perspective = !perspective;
       changeView();
       break;
-    case 'navigation':
-      if (!trip.hidden) trip.hidden = true;
-      else if (!pending && streetScene) {
-        perspective = !perspective;
-        changeView();
-      }
-      break;
     case 'trip':
-      if (!pending) {
-        trip.hidden = !trip.hidden;
-        directions();
-      }
-      break;
-    case 'explore':
-      choose(nearby(drive.pose.x), true);
-      manualUntil = 0;
+      setTrip(trip.hidden);
       break;
     case 'toggle-film':
-      list.hidden = true;
-      updatePlay();
       showVideo(passenger.classList.contains('map-only'));
       break;
     case 'save':
@@ -682,7 +661,7 @@ root.addEventListener('click', (e) => {
       restart();
       break;
     case 'go':
-      trip.hidden = true;
+      setTrip(false);
       pending = active;
       list.hidden = true;
       updatePlay();
@@ -705,7 +684,7 @@ preview.addEventListener('click', (e) => {
 });
 root.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (!trip.hidden) trip.hidden = true;
+    if (!trip.hidden) setTrip(false);
     else if (!list.hidden) {
       list.hidden = true;
       updatePlay();
