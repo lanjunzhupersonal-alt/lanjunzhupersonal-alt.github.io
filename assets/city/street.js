@@ -1,5 +1,6 @@
+import { district } from './district.js?v=mile4';
 import * as T from '../bellows-lab/three/three.module.min.js';
-import { metresPerUnit as unit } from './route.js?v=drive3';
+import { metresPerUnit as unit } from './route.js?v=mile4';
 
 const world = ({ x, y }, h = 0) => new T.Vector3(-y * unit, h, -x * unit);
 const box = new T.BoxGeometry();
@@ -75,92 +76,166 @@ function shell(parent, material, sections) {
   geo.computeVertexNormals();
   return part(parent, geo, material);
 }
+// ID.3 in metres. Rear-facing local +Z, axle centres 2.77 m apart.
 function vehicle(primary) {
-  const group = new T.Group(),
-    paint = finish(primary ? 0xf4f7fc : 0xbdc8d3, true);
-  const glass = finish(primary ? 0x132234 : 0x738294, true),
-    base = primary ? 0x162231 : 0x607080;
-  shadow(group, 3.65, 7.55);
-  shadow(group, 2.95, 6.55);
-  shell(group, finish(base), [
-    [0.16, 0.78, -2.04, 2.1, 5],
-    [0.23, 0.93, -2.2, 2.29, 6],
-    [0.35, 0.95, -2.2, 2.32, 6],
-    [0.41, 0.94, -2.21, 2.28, 6],
+  const group = new T.Group();
+  const paint = finish(primary ? 0xf5f9ff : 0xb7c3ce, true);
+  const dark = finish(primary ? 0x0c131e : 0x677786, true);
+  const glass = finish(primary ? 0x263747 : 0x8390a1, true);
+  const plastic = primary ? 0x202936 : 0x596777;
+  const lamp = new T.MeshBasicMaterial({ color: primary ? 0xff2439 : 0xb8686a });
+  const led = new T.MeshBasicMaterial({ color: primary ? 0xff9873 : 0xcd7e7c });
+  function strip(material, x, y, z, w, h, d, yaw = 0, slope = 0) {
+    const mesh = part(group, box, material, x, y, z);
+    mesh.scale.set(w, h, d);
+    mesh.rotation.set(0, yaw, slope, 'YXZ');
+    return mesh;
+  }
+  shadow(group, 3.48, 6.85);
+  shadow(group, 2.88, 6.38);
+  shell(group, finish(plastic), [
+    [0.13, 0.72, -1.89, 1.89, 6],
+    [0.18, 0.83, -2.03, 2.04, 6],
+    [0.32, 0.875, -2.105, 2.108, 6],
+    [0.38, 0.88, -2.11, 2.09, 6],
   ]);
   shell(group, paint, [
-    [0.34, 0.94, -2.2, 2.31, 6],
-    [0.4, 0.97, -2.3, 2.36, 6],
-    [0.5, 0.99, -2.34, 2.38, 6],
-    [0.62, 1, -2.33, 2.33, 6],
-    [0.84, 1, -2.31, 2.32, 6],
-    [0.96, 0.98, -1.77, 2.33, 6],
-    [1.01, 0.96, -1.33, 2.29, 5],
-    [1.06, 0.9, -1.22, 2.08],
-    [1.07, 0.01, 0, 0.01],
+    [0.292, 0.866, -2.073, 2.09, 6],
+    [0.38, 0.884, -2.119, 2.13, 6],
+    [0.52, 0.891, -2.132, 2.127, 6],
+    [0.6, 0.888, -2.119, 2.09, 6],
+    [0.655, 0.892, -2.105, 2.064, 6],
+    [0.796, 0.907, -2.066, 2.072, 6],
+    [0.887, 0.9, -1.87, 2.068, 6],
+    [0.941, 0.884, -1.58, 2.03, 6],
+    [0.979, 0.86, -1.351, 1.993, 5],
+    [0.992, 0.01, -0.2, 0.2],
   ]);
+  // A short bonnet, steep hatch and long, nearly level roof.
   shell(group, glass, [
-    [1, 0.939, -1.36, 2.25, 5],
-    [1.07, 0.915, -1.29, 2.19, 5],
-    [1.46, 0.796, -0.57, 1.54, 5],
-    [1.52, 0.745, -0.38, 1.36],
-    [1.56, 0.56, -0.26, 1.14],
-    [1.57, 0.01, 0.2, 0.3],
+    [0.927, 0.869, -1.623, 2.022, 6],
+    [1.041, 0.842, -1.385, 1.96, 5],
+    [1.394, 0.753, -0.75, 1.657, 5],
+    [1.48, 0.728, -0.525, 1.571, 5],
+    [1.509, 0.676, -0.38, 1.39, 5],
+    [1.517, 0.01, 0, 0.1],
   ]);
-  shell(group, paint, [
-    [1.45, 0.808, -0.53, 1.6, 5],
-    [1.49, 0.81, -0.49, 1.67, 5],
-    [1.51, 0.784, -0.46, 1.58, 5],
-    [1.535, 0.73, -0.33, 1.24, 5],
-    [1.54, 0.01, 0.1, 0.2],
+  shell(group, dark, [
+    [1.441, 0.751, -0.593, 1.632, 5],
+    [1.489, 0.733, -0.509, 1.638, 5],
+    [1.541, 0.658, -0.329, 1.407, 5],
+    [1.563, 0.35, -0.14, 1.17, 5],
+    [1.566, 0.01, 0.5, 0.51],
   ]);
-  shell(group, glass, [
-    [1.5, 0.743, -0.48, 1.51, 5],
-    [1.56, 0.68, -0.35, 1.32, 5],
-    [1.584, 0.49, -0.21, 1.1, 5],
-    [1.59, 0.01, 0.13, 0.15],
-  ]);
-  const light = (color, x, y, z, w, h, d) => {
-    const m = part(group, box, new T.MeshBasicMaterial({ color }), x, y, z);
-    m.scale.set(w, h, d);
-    return m;
-  };
-  shell(group, finish(base), [
-    [0.789, 1.001, -2.27, 2.326, 6],
-    [0.825, 1.006, -2.3, 2.348, 6],
-    [0.95, 0.99, -1.74, 2.346, 6],
-  ]);
-  const lens = new T.MeshBasicMaterial({ color: primary ? 0xff2942 : 0xbc737c });
-  shell(group, lens, [
-    [0.877, 1.008, -2.06, 2.36, 6],
-    [0.912, 1.006, -1.98, 2.36, 6],
-  ]);
-  block(group, primary ? 0x3c4857 : 0x8694a3, 0, 0.648, 2.335, 0.48, 0.155, 0.019);
+  // Piano black tailgate with a curved rear face. Keep the rear lamps separate.
+  const profile = (x, y) => 2.088 - 0.075 * (y - 0.66) - 0.087 * (x / 0.86) ** 4;
+  const panel = new T.BufferGeometry(),
+    points = [],
+    indices = [];
+  for (let i = 0; i <= 36; i++) {
+    const x = (i / 18 - 1) * 0.817;
+    for (const h of [0.652, 1.007]) points.push(x, h, profile(x, h));
+    const k = i * 2;
+    if (i) indices.push(k - 2, k, k + 1, k - 2, k + 1, k - 1);
+  }
+  panel.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  panel.setIndex(indices);
+  panel.computeVertexNormals();
+  part(group, panel, dark);
   for (const side of [-1, 1]) {
-    light(primary ? 0xff3548 : 0xb55b64, side * 0.682, 0.85, 2.32, 0.259, 0.06, 0.053);
-    light(0xad3244, side * 0.708, 0.415, 2.31, 0.18, 0.032, 0.059);
-    block(group, base, side * 0.967, 1.083, -0.69, 0.26, 0.072, 0.153);
-    block(group, primary ? 0xe2ebf8 : 0xb1bcc7, side * 1.024, 1.135, -0.69, 0.19, 0.058, 0.14);
-    for (const z of [-1.48, 1.49]) {
-      const tyre = part(
-        group,
-        new T.CylinderGeometry(0.343, 0.343, 0.216, 24),
-        finish(base),
-        side * 0.851,
-        0.343,
-        z,
-      );
-      tyre.rotation.z = Math.PI / 2;
-      const rim = part(
-        group,
-        new T.CylinderGeometry(0.238, 0.238, 0.242, 20),
-        finish(0x9aa4b3, true),
-        side * 0.851,
-        0.343,
-        z,
-      );
-      rim.rotation.z = Math.PI / 2;
+    strip(dark, side * 0.585, 0.873, 2.047, 0.468, 0.161, 0.061, side * 0.15, side * 0.05);
+    strip(lamp, side * 0.574, 0.915, 2.088, 0.47, 0.047, 0.021, side * 0.15, side * 0.077);
+    strip(lamp, side * 0.793, 0.883, 2.052, 0.044, 0.11, 0.024, side * 0.15, side * 0.18);
+    strip(lamp, side * 0.686, 0.836, 2.073, 0.228, 0.027, 0.02, side * 0.15, side * 0.025);
+    strip(lamp, side * 0.807, 0.883, 1.946, 0.029, 0.052, 0.217, side * -0.125);
+    strip(led, side * 0.606, 0.928, 2.096, 0.36, 0.01, 0.022, side * 0.15, side * 0.077);
+    strip(dark, side * 0.603, 0.775, -2.05, 0.437, 0.105, 0.073, -side * 0.22, side * 0.12);
+    strip(
+      finish(0xf4fcff),
+      side * 0.59,
+      0.798,
+      -2.09,
+      0.427,
+      0.032,
+      0.03,
+      -side * 0.22,
+      side * 0.12,
+    );
+    strip(dark, side * 0.924, 1.018, -0.883, 0.214, 0.093, 0.148);
+    strip(paint, side * 0.946, 1.057, -0.885, 0.162, 0.045, 0.142);
+    strip(dark, side * 0.804, 1.224, 0.053, 0.045, 0.55, 0.096, 0, side * 0.239);
+    strip(paint, side * 0.761, 1.204, 1.29, 0.088, 0.49, 0.192, 0, side * 0.239);
+    strip(finish(0xb1becd), side * 0.722, 1.48, 0.51, 0.047, 0.027, 1.46);
+    strip(finish(plastic), side * 0.89, 0.315, 0, 0.035, 0.104, 2.27);
+    strip(finish(0xb7c4d6), side * 0.908, 0.83, 0.811, 0.016, 0.034, 0.14);
+    strip(finish(0xb7c4d6), side * 0.908, 0.83, -0.11, 0.016, 0.034, 0.14);
+    strip(finish(0xab2034), side * 0.69, 0.387, 2.09, 0.191, 0.036, 0.027, side * 0.225);
+    for (const z of [-1.385, 1.385]) {
+      function wheel(radius, thickness, x, mat, n = 32) {
+        const m = part(
+          group,
+          new T.CylinderGeometry(radius, radius, thickness, n),
+          mat,
+          side * x,
+          0.343,
+          z,
+        );
+        m.rotation.z = Math.PI / 2;
+      }
+      wheel(0.343, 0.212, 0.793, finish(plastic));
+      wheel(0.249, 0.016, 0.903, finish(0xadb9c8, true));
+      wheel(0.217, 0.014, 0.913, dark);
+      if (primary)
+        for (let j = 0; j < 5; j++) {
+          const spoke = strip(finish(0xced7e2, true), side * 0.922, 0.343, z, 0.014, 0.44, 0.047);
+          spoke.rotation.x = (Math.PI * j) / 5;
+        }
+      wheel(0.069, 0.015, 0.93, finish(0x9da9b6));
     }
+  }
+  strip(dark, 0, 1.463, 1.607, 1.32, 0.049, 0.147);
+  strip(lamp, 0, 1.454, 1.685, 0.515, 0.024, 0.015);
+  strip(dark, 0.077, 1.046, 1.97, 0.558, 0.022, 0.035, 0, -0.036);
+  strip(finish(0xbbc6ce), 0, 0.472, 2.134, 0.556, 0.146, 0.012);
+  strip(finish(0x2c3746), 0, 0.475, 2.142, 0.497, 0.116, 0.01);
+  if (primary) {
+    // Small enamel emblem on the hatch. Generated geometry, no external textures.
+    const silver = new T.MeshBasicMaterial({ color: 0xf5f7fa });
+    part(group, new T.TorusGeometry(0.071, 0.007, 8, 40), silver, 0, 0.861, 2.097);
+    function stroke(x1, y1, x2, y2) {
+      strip(
+        silver,
+        (x1 + x2) / 2,
+        0.861 + (y1 + y2) / 2,
+        2.1,
+        Math.hypot(x1 - x2, y1 - y2),
+        0.008,
+        0.003,
+        0,
+        Math.atan2(y2 - y1, x2 - x1),
+      );
+    }
+    for (const s of [-1, 1]) {
+      stroke(s * 0.031, 0.061, 0, 0.006);
+      stroke(s * 0.063, 0.024, s * 0.03, -0.053);
+      stroke(s * 0.03, -0.053, 0, -0.006);
+    }
+    const letters = document.createElement('canvas');
+    letters.width = 256;
+    letters.height = 64;
+    const ctx = letters.getContext('2d');
+    ctx.fillStyle = '#f4f7ff';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('I D . 3', 128, 53);
+    part(
+      group,
+      new T.PlaneGeometry(0.25, 0.063),
+      new T.MeshBasicMaterial({ map: new T.CanvasTexture(letters), transparent: true }),
+      0,
+      0.729,
+      2.093,
+    );
   }
   return group;
 }
@@ -168,17 +243,27 @@ function populate(scene) {
   const batches = new Map(),
     matrix = new T.Matrix4(),
     sphere = new T.IcosahedronGeometry(1, 1);
-  function add(color, x, y, z, w, h, d, geo = box) {
-    const key = color + geo.uuid;
-    if (!batches.has(key)) batches.set(key, { geo, color, items: [] });
-    matrix.makeScale(w, h, d);
-    matrix.setPosition(x, y, z);
-    batches.get(key).items.push(matrix.clone());
+  const q = new T.Quaternion(),
+    pos = new T.Vector3(),
+    scale = new T.Vector3(),
+    angle = new T.Euler();
+  function add(color, x, y, z, w, h, d, geo = box, yaw = 0, pitch = 0, roll = 0) {
+    // Cull buildings by block instead of drawing the entire district at street level.
+    const key = geo.uuid + ':' + Math.floor(z / 105) + ':' + Math.floor(x / 126);
+    if (!batches.has(key)) batches.set(key, { geo, items: [] });
+    matrix.compose(
+      pos.set(x, y, z),
+      q.setFromEuler(angle.set(pitch, yaw, roll)),
+      scale.set(w, h, d),
+    );
+    batches.get(key).items.push([matrix.clone(), new T.Color(color)]);
   }
+  district(add);
   const span = 156 * unit,
     length = 90 * unit;
   // Avenue and cross streets, clipped sidewalks and blocks. One draw call per finish.
-  add(0x9faebf, 0, -0.25, -160, 520, 0.5, 890);
+  add(0xe4e9ee, 0, -0.85, -160, 2900, 0.5, 2900);
+  add(0xa7b5c4, -308, -0.25, -160, 965, 0.5, 1610);
   for (let i = -4; i <= 9; i++) {
     const z = -i * length;
     for (const x of [0, -span]) {
@@ -191,25 +276,19 @@ function populate(scene) {
       }
     }
     for (let j = 0; j < 16; j++) add(0xffffff, -9 - j * 5.85, 0.005, z, 3, 0.01, 0.15);
-    for (const x of [-span / 2, span / 2, -1.5 * span]) {
+    for (const x of [-span / 2, -1.5 * span, -2.5 * span]) {
       add(0xdce1e7, x, 0.075, z - length / 2, span - 11.55, 0.15, length - 10);
       add(0xeef1f6, x, 0.16, z - length / 2, span - 12, 0.05, length - 10.5);
-      if (x > 0) {
-        add(0xd6e4dc, x, 0.2, z - length / 2, span - 17, 0.06, length - 13);
-      } else {
-        for (let j = 0; j < 6; j++) {
-          const w = 13.7,
-            h = 8 + Math.abs(Math.sin(i * 4 + j * 17)) * 18,
-            px = x - 36 + 14.45 * j;
-          add(j % 2 ? 0xe2e8ef : 0xf3f5f9, px, 0.2 + h / 2, z - length / 2, w, h, length - 20);
-          add(0xf7f9fc, px, h + 1.5, z - length / 2, w * 0.77, 3, length - 25);
-          for (let k = 0; k < 5; k++)
-            add(0xd6dfe9, px, 1.5 + 2.28 * k, z - length / 2, w + 0.04, 0.22, length - 19.95);
-        }
-      }
     }
+    add(0xeff2f5, 8.1, 0.09, z - length / 2, 4.6, 0.18, length);
     for (const x of [8.4, -8.4, -span + 8.4, -span - 8.4]) {
       for (let j = 0; j < 5; j++) {
+        if (
+          ((x === -8.4 && (i === 0 || i === 2)) || (x === 8.4 && (i === 4 || i === 5))) &&
+          j > 0 &&
+          j < 4
+        )
+          continue;
         const p = z - 10 - j * 10.25,
           h = 3.6 + Math.sin(i * 9 + j * 33) * 0.54;
         add(0xb0bbc3, x, h * 0.43, p, 0.18, h * 0.86, 0.18);
@@ -235,30 +314,64 @@ function populate(scene) {
       }
     }
   }
-  for (const { geo, color, items } of batches.values()) {
-    const mesh = new T.InstancedMesh(geo, finish(color), items.length);
-    items.forEach((m, i) => mesh.setMatrixAt(i, m));
+  const matte = new T.MeshLambertMaterial();
+  for (const { geo, items } of batches.values()) {
+    const mesh = new T.InstancedMesh(geo, matte, items.length);
+    items.forEach(([m, c], i) => {
+      mesh.setMatrixAt(i, m);
+      mesh.setColorAt(i, c);
+    });
+    mesh.receiveShadow = mesh.castShadow = true;
     scene.add(mesh);
   }
 }
-export function createStreet(canvas) {
+export function createStreet(canvas, atlas) {
   const surface = document.createElement('canvas');
   const context = surface.getContext('webgl2', { antialias: true, alpha: false });
   if (!context) return null;
   const renderer = new T.WebGLRenderer({ canvas: surface, context, antialias: true });
-  renderer.setSize(1200, 772, false);
+  const dpr = window.devicePixelRatio > 1 ? 1.75 : 1.5;
+  const H = Math.round(386 * dpr);
+  renderer.setSize(Math.round(932 * dpr), H, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const aerial = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1400);
+  const map = atlas.getContext('2d');
+  const driverWidth = Math.round(600 * dpr);
+  const fog = new T.FogExp2(0xf5f8fc, 0.024);
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(43, 600 / 386, 0.15, 115);
-  scene.background = new T.Color(0xf5f8fc);
-  scene.fog = new T.FogExp2(0xf5f8fc, 0.024);
-  scene.add(new T.HemisphereLight(0xfffdf9, 0xb8c5db, 2.03));
-  const sun = new T.DirectionalLight(0xfffbf2, 1.95);
-  sun.position.set(-7, 13, -6);
+  renderer.setClearColor(0xf5f8fc);
+
+  scene.add(new T.HemisphereLight(0xfffdf9, 0xb8c5db, 2.15));
+  const sun = new T.DirectionalLight(0xfffbf2, 1.69);
+  sun.position.set(178, 410, 26);
+  sun.target.position.set(-12, 0, -151);
+  scene.add(sun.target);
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera, {
+    near: 60,
+    far: 860,
+    left: -281,
+    right: 281,
+    top: 281,
+    bottom: -281,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.24;
+  sun.shadow.bias = -0.00032;
   scene.add(sun);
   populate(scene);
   const ego = vehicle(true),
     other = vehicle(false);
   scene.add(ego);
+  // Separate depth pass on the map keeps the vehicle readable behind a tall facade.
+  ego.traverse((child) => child.layers.set(1));
+  camera.layers.enable(1);
+  scene.children.filter((o) => o.isLight).forEach((o) => o.layers.enable(1));
   const traffic = [
     [-3.72, 9, 1.05],
     [3.72, 14, 0.83],
@@ -283,6 +396,20 @@ export function createStreet(canvas) {
   );
   path.frustumCulled = false;
   scene.add(path);
+  const obscured = new T.Mesh(
+    geometry,
+    new T.MeshBasicMaterial({
+      color: 0x388cf8,
+      side: T.DoubleSide,
+      depthFunc: T.GreaterDepth,
+      transparent: true,
+      opacity: 0.37,
+      depthWrite: false,
+    }),
+  );
+  obscured.frustumCulled = false;
+  obscured.layers.set(2);
+  scene.add(obscured);
   // A pair of chevrons follows the lane, including on curved approaches.
   const cues = [7, 9.1].map((distance) => {
     const node = new T.Group();
@@ -326,18 +453,22 @@ export function createStreet(canvas) {
     0,
   );
   scene.add(marker);
-  return (drive) => {
+  const scratch = new T.Vector3();
+  // One chassis, one road and one position. The high camera is offset just enough
+  // to show the Fifth Avenue facades, while keeping the nose pointing up the road.
+  return (drive, perspective, focus, width, full) => {
     const { pose, steps, stop, odometer } = drive;
     const start = world(pose);
     ego.position.copy(start);
+    ego.scale.setScalar(1);
     ego.rotation.y = pose.heading;
     const rear = new T.Vector3(0, 0, 1).applyQuaternion(ego.quaternion);
-    camera.position.copy(start).addScaledVector(rear, 9.8);
-    camera.position.x += 0.97 * rear.z;
-    camera.position.z -= 0.97 * rear.x;
-    camera.position.y = 5.12;
+    camera.position.copy(start).addScaledVector(rear, 8.96);
+    camera.position.x += 1.15 * rear.z;
+    camera.position.z -= 1.15 * rear.x;
+    camera.position.y = 4.43;
     camera.rotation.order = 'YXZ';
-    camera.rotation.set(-0.29, pose.heading + 0.086, 0);
+    camera.rotation.set(-0.272, pose.heading + 0.11, 0);
     camera.setViewOffset(1200, 772, -64, 0, 1200, 772);
     for (const { car, lane, lead, rate } of traffic) {
       // Keep other cars travelling down Fifth even as the camera turns away.
@@ -378,15 +509,93 @@ export function createStreet(canvas) {
           previous = step.to;
         }
       node.position.y = 0.041;
+      node.scale.setScalar(1);
     }
     ribbon(pose);
     if (stop) steps.forEach((s) => ribbon(s.to));
-    else ribbon({ ...pose, x: pose.x + 150 });
+    else ribbon({ ...pose, x: pose.x + 820 });
     vertices.needsUpdate = true;
     geometry.setDrawRange(0, (n - 2) * 3);
     marker.visible = !!stop;
     if (stop) marker.position.copy(world({ x: stop.x, y: Math.sign(stop.side) * 5.96 }));
-    renderer.render(scene, camera);
-    out.drawImage(surface, 0, 0, 674, 386);
+    if (perspective) {
+      renderer.setViewport(0, 0, driverWidth, H);
+      scene.fog = fog;
+      renderer.render(scene, camera);
+      out.drawImage(surface, 0, 0, driverWidth, H, 0, 0, 674, 386);
+    }
+    scene.fog = null;
+    const panelWidth = width === 932 && !full ? 632 : width;
+    // As the museums change sides, a gentle orbit reveals their street-facing entrances.
+    const west = T.MathUtils.smoothstep(pose.x, 275, 373);
+    const yaw = pose.heading + 0.49 - west * 1.07,
+      pitch = 0.68;
+    const cos = Math.cos(yaw),
+      sin = Math.sin(yaw),
+      tilt = Math.sin(pitch);
+    const dx = (focus.x - pose.x) * unit,
+      dy = (focus.y - pose.y) * unit;
+    const forward = (cos * dx + sin * dy) * tilt + focus.height * Math.cos(pitch);
+    const right = sin * dx - cos * dy;
+    // Fit the vehicle and the place being previewed, even when browsing behind it.
+    const zoom = Math.min(
+      3.78 - west * 0.98,
+      (panelWidth - 237) / Math.max(1, Math.abs(right)),
+      198 / Math.max(1, Math.abs(forward)),
+    );
+    const clamp = (n, l, h) => Math.min(h, Math.max(l, n));
+    const ox = clamp(
+      panelWidth * (0.46 - west * 0.095),
+      Math.max(93, 104 - right * zoom),
+      Math.min(panelWidth - 88, panelWidth - 95 - right * zoom),
+    );
+    const oy = clamp(248, Math.max(94, 79 + forward * zoom), Math.min(284, 269 + forward * zoom));
+    aerial.position.set(
+      start.x + sin * 700 * Math.cos(pitch),
+      700 * tilt,
+      start.z + cos * 700 * Math.cos(pitch),
+    );
+    aerial.rotation.set(-pitch, yaw, 0, 'YXZ');
+    Object.assign(aerial, {
+      left: -ox / zoom,
+      right: (width - ox) / zoom,
+      bottom: (oy - 386) / zoom,
+      top: oy / zoom,
+    });
+    aerial.updateProjectionMatrix();
+    const W = Math.round(width * dpr);
+    if (atlas.width !== W) {
+      atlas.width = W;
+      atlas.height = H;
+    }
+    renderer.setViewport(0, 0, W, H);
+    // Car and direction arrows are intentionally enlarged as map symbols.
+    const scale = Math.min(9, 14.6 / zoom);
+    ego.scale.setScalar(scale);
+    ego.position.y = 0.16;
+    for (const { node, distance } of cues) {
+      node.visible =
+        (!stop || drive.remaining * unit > distance * scale * 0.65) &&
+        !steps[0]?.turn &&
+        (!steps.length || steps[0].length * unit > distance * scale * 0.65);
+      node.position.copy(start).addScaledVector(rear, -distance * scale * 0.65);
+      node.position.y = 0.06;
+      node.scale.setScalar(1.45);
+    }
+    for (const { car } of traffic) car.visible = false;
+    marker.visible = false;
+    aerial.layers.set(0);
+    aerial.layers.enable(2);
+    renderer.render(scene, aerial);
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    aerial.layers.set(1);
+    renderer.render(scene, aerial);
+    renderer.autoClear = true;
+    map.drawImage(surface, 0, 0, W, H, 0, 0, W, H);
+    return (x, y, height = 0) => {
+      scratch.set(-y * unit, height, -x * unit).project(aerial);
+      return [((1 + scratch.x) * width) / 2, (1 - scratch.y) * 193];
+    };
   };
 }

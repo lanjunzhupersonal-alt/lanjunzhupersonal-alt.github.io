@@ -398,13 +398,40 @@
 #city .drive-district > [aria-pressed='true']::after {
   content: '';
   position: absolute;
-  top: 115%;
-  width: 1.8cqw;
-  height: 1.8cqw;
-  background: #23bf66;
-  border: 0.38cqw solid white;
-  border-radius: 50%;
-  box-shadow: 0 0 0 0.9cqw #15ac4e3b;
+  top: calc(100% - 0.64cqw);
+  left: calc(50% - 0.62cqw);
+  width: 1.24cqw;
+  height: 1.24cqw;
+  transform: rotate(45deg);
+  background: white;
+}
+#city .drive-district > button.edge[data-action^='pin'] {
+  flex-direction: row;
+  font-size: 1.68cqw;
+  gap: 0.66cqw;
+  background: #ffffffe6;
+  color: #394756;
+  height: 3.9cqw;
+  padding: 0 1.16cqw;
+  border-radius: 4cqw;
+  box-shadow: 0 0.2cqw 0.6cqw #1b27361c;
+  font-weight: 600;
+}
+#city .drive-district > button.edge[data-action^='pin']::before {
+  content: '';
+  display: block;
+  width: 1.04cqw;
+  height: 1.19cqw;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 19% 50%);
+  background: currentColor;
+  transform: rotate(var(--bearing));
+}
+#city .drive-district > button.edge[data-action^='pin'] span {
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+#city .drive-district > button.edge[data-action^='pin'] svg {
+  display: none;
 }
 .drive-step,
 .drive-list,
@@ -750,6 +777,16 @@
   #city .drive-district > [data-action^='pin'][aria-pressed='true'] {
     height: 8cqw;
     padding-right: 2cqw;
+  }
+  #city .drive-district > button.edge[data-action^='pin'] {
+    font-size: 2.8cqw;
+    gap: 1cqw;
+    height: 6.7cqw;
+    padding-inline: 1.8cqw;
+  }
+  #city .drive-district > button.edge[data-action^='pin']::before {
+    width: 1.55cqw;
+    height: 1.8cqw;
   }
   .drive-step {
     font-size: 3.3cqw;

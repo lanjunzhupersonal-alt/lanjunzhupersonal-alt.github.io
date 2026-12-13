@@ -1,6 +1,6 @@
-import { createDrive, metresPerUnit } from './route.js?v=drive3';
-import { createStreet } from './street.js?v=drive3';
-import { createMap } from './map.js?v=drive3';
+import { createDrive, metresPerUnit } from './route.js?v=mile4';
+import { createStreet } from './street.js?v=mile4';
+import { createMap } from './map.js?v=mile4';
 
 const zh = document.documentElement.lang.startsWith('zh');
 const t = (cn, en) => (zh ? cn : en);
@@ -8,7 +8,8 @@ const places = [
   {
     id: 'cooper',
     x: 45,
-    y: 41,
+    y: 42,
+    height: 23,
     side: 26,
     name: t('库珀·休伊特设计博物馆', 'Cooper Hewitt'),
     pin: t('库珀·休伊特', 'Cooper Hewitt'),
@@ -26,7 +27,8 @@ const places = [
   {
     id: 'guggenheim',
     x: 225,
-    y: 41,
+    y: 38,
+    height: 27,
     side: 26,
     name: t('古根海姆博物馆', 'Guggenheim Museum'),
     pin: t('古根海姆', 'Guggenheim'),
@@ -44,7 +46,8 @@ const places = [
   {
     id: 'met',
     x: 425,
-    y: -64,
+    y: -55,
+    height: 28,
     side: -28,
     name: t('大都会艺术博物馆', 'The Met Fifth Avenue'),
     pin: t('大都会博物馆', 'The Met'),
@@ -62,7 +65,8 @@ const places = [
   {
     id: 'reservoir',
     x: 139,
-    y: -201,
+    y: -138,
+    height: 0,
     side: -32,
     name: t('中央公园水库', 'Central Park Reservoir'),
     pin: t('中央公园水库', 'Reservoir'),
@@ -194,7 +198,7 @@ const film = find('video'),
   list = find('.drive-list');
 const driverMap = createMap(driver.querySelector('canvas'), false);
 const drive = createDrive();
-const streetScene = createStreet(driver.querySelector('canvas'));
+const streetScene = createStreet(driver.querySelector('canvas'), passenger.querySelector('canvas'));
 let perspective = !!streetScene;
 btn('perspective').hidden = !streetScene;
 const trip = find('.drive-trip');
@@ -212,7 +216,7 @@ function showVideo(show) {
   draw();
   syncFilm();
 }
-const passengerMap = createMap(passenger.querySelector('canvas'), true);
+const passengerMap = !streetScene && createMap(passenger.querySelector('canvas'), true);
 const pins = places.map((p, i) => btn('pin-' + i));
 const saved = new Set();
 const key = 'cariad-saved-places';
@@ -343,15 +347,16 @@ function updateActions() {
   btn('go').disabled = !!pending || active === destination;
 }
 const panel = find('.drive-film');
-let focusX = places[0].x,
+let focusPlace = places[0],
   panFrame;
 function follow(place) {
   cancelAnimationFrame(panFrame);
-  const from = focusX,
+  const from = focusPlace,
     start = performance.now();
   function pan(now) {
     const u = reduced.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 480));
-    focusX = from + (place.x - from) * u * u * (3 - 2 * u);
+    const interpolate = (key) => from[key] + (place[key] - from[key]) * u * u * (3 - 2 * u);
+    focusPlace = { x: interpolate('x'), y: interpolate('y'), height: interpolate('height') };
     draw();
     if (u < 1) panFrame = requestAnimationFrame(pan);
   }
@@ -420,15 +425,66 @@ function openList() {
       '</p>';
 }
 function draw() {
-  (perspective ? streetScene : driverMap)(drive);
   const full = passenger.classList.contains('map-only');
   const width = stacked.matches ? 690 : 932;
-  const point = passengerMap(drive, focusX, width, full);
-  places.forEach(({ x, y }, i) => {
-    const [a, b] = point(x, y);
-    pins[i].style.left = (Math.min(full ? width - 100 : 560, Math.max(100, a)) * 100) / width + '%';
-    pins[i].style.top = Math.min(71, Math.max(22, (b - (y < 0 ? 39 : 29)) / 3.86)) + '%';
-  });
+  if (!perspective) driverMap(drive);
+  const point = streetScene
+    ? streetScene(drive, perspective, focusPlace, width, full)
+    : passengerMap(drive, focusPlace.x, width, full);
+  const edge = full || stacked.matches ? width : 632;
+  const selected = places.indexOf(active);
+  const [cx, cy] = point(drive.pose.x, drive.pose.y, 0);
+  const inset = stacked.matches ? 101 : 92;
+  const reserved = [
+    [cx, cy - 10, 46, 38],
+    [edge / 2, 342, 95, 33],
+  ];
+  // Reserve clear space for the car, the landmark callout and the film scrubber.
+  // A place beyond the viewport becomes a directional shortcut at the edge.
+  const order = places
+    .map((p, i) => {
+      const [x, y] = point(p.x, p.y, p.height);
+      return { i, x, y: y - (streetScene ? 49 : 63) };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.i === selected) - Number(a.i === selected) ||
+        Number(b.y > 35 && b.y < 315) - Number(a.y > 35 && a.y < 315),
+    );
+  for (const { i, x, y } of order) {
+    const pin = pins[i],
+      current = selected === i;
+    const half = current ? inset : inset - 12;
+    const fits = (u, v) =>
+      !reserved.some(([rx, ry, w, h]) => Math.abs(rx - u) < half + w && Math.abs(ry - v) < h + 32);
+    const left = Math.min(edge - inset, Math.max(inset, x));
+    const top = Math.max(41, Math.min(298, y));
+    let location = [left, top];
+    let clipped = !current && (y < 25 || y > 315 || x < 47 || x > edge - 47 || !fits(left, top));
+    if (current && !fits(left, top)) {
+      const options = [
+        [left, top - 76],
+        [left, top + 76],
+        [left + 155, top],
+        [left - 155, top],
+      ];
+      location = options.find(
+        ([u, v]) => u > half && u < edge - half && v >= 38 && v <= 303 && fits(u, v),
+      ) || [left, 42];
+    }
+    if (clipped) {
+      const options = [];
+      for (const u of [edge - inset, inset, edge / 2])
+        for (const v of [36, 347, 109, 274, 184]) if (fits(u, v)) options.push([u, v]);
+      const cost = ([u, v]) => Math.hypot(x - u, y - v);
+      location = options.sort((u, v) => cost(u) - cost(v))[0] || [inset, 37];
+      pin.style.setProperty('--bearing', Math.atan2(y - location[1], x - location[0]) + 'rad');
+    }
+    reserved.push([...location, half, current ? 31 : 27]);
+    pin.classList.toggle('edge', clipped);
+    pin.style.left = (location[0] * 100) / width + '%';
+    pin.style.top = location[1] / 3.86 + '%';
+  }
   overview();
 }
 function directions() {

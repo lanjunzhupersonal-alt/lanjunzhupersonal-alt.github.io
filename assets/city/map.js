@@ -2,7 +2,7 @@
 // x follows Fifth Avenue south, y is the offset towards Madison Avenue.
 const project = (street, x, y, z = 0) =>
   street
-    ? [-1.04 * x - 0.84 * y, 0.42 * x - 0.68 * y - z]
+    ? [0.64 * x - 0.91 * y, -0.56 * x - 0.45 * y - z]
     : [0.5 * x - 0.9 * y, -0.9 * x - 0.5 * y];
 
 function paint(street) {
@@ -53,7 +53,7 @@ function paint(street) {
     [3, '#76bddd'],
     [0, '#98d3f0'],
   ])
-    oval(...lake, 206 + pad, 121 + pad, color, street ? -0.38 : -1.07);
+    oval(...lake, 206 + pad, 121 + pad, color, street ? -0.72 : -1.07);
   for (let i = 0; i < 1150; i++) {
     const x = random() * 1550 - 600,
       y = -random() * 600 - 20;
@@ -156,11 +156,11 @@ function paint(street) {
     c.restore();
   }
   for (let x = -450; x < 800; x += 180) {
-    label('5th Ave', x + 45, 1, street ? -0.38 : -1.065, 'white', 14);
-    label('Madison Ave', x + 48, 156, street ? -0.38 : -1.065, 'white');
-    label('E ' + (90 - x / 90) + ' St', x, 78, street ? 0.68 : 0.51, 'white', 11);
+    label('5th Ave', x + 45, 1, street ? -0.72 : -1.065, 'white', 14);
+    label('Madison Ave', x + 48, 156, street ? -0.72 : -1.065, 'white');
+    label('E ' + (90 - x / 90) + ' St', x, 78, street ? 0.46 : 0.51, 'white', 11);
   }
-  label('Central Park', 235, -121, street ? -0.38 : -1.065, '#477c3c', 17);
+  label('Central Park', 235, -121, street ? -0.72 : -1.065, '#477c3c', 17);
   if (!street)
     for (const [name, x, y, color] of [
       ['Cooper Hewitt', 45, 40, '#c25182'],
@@ -203,7 +203,7 @@ export function createMap(canvas, street) {
     if (street) {
       fx -= pose.y * 0.44;
       fy -= pose.y * 0.33;
-      oy += Math.max(0, (position - focus) * 0.13);
+      oy -= Math.max(0, (focus - position) * 0.16);
     } else {
       const coords = path.map((p) => project(false, p.x, p.y));
       const xs = coords.map((p) => p[0]),
@@ -243,9 +243,12 @@ export function createMap(canvas, street) {
       c.shadowOffsetY = 4;
       for (const [a, b, width, height, r, color] of [
         [-23, -9, 46, 21, 7, '#4c483e'],
-        [-23, -11, 46, 20, 7, '#ffbb20'],
+        [-23, -11, 46, 20, 7, '#f8fbff'],
         [-17, -10, 31, 18, 6, '#293542'],
-        [-10, -9, 18, 16, 4, '#ffcf46'],
+        [-9, -9, 20, 16, 4, '#121d29'],
+        [13, -9, 6, 16, 2, '#101923'],
+        [17, -9, 2, 6, 1, '#ff3743'],
+        [17, 1, 2, 6, 1, '#ff3743'],
         [-22, -7, 3, 5, 1, '#fff'],
         [-22, 2, 3, 5, 1, '#fff'],
       ]) {
