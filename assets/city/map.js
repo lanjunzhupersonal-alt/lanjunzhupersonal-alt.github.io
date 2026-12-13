@@ -7,10 +7,10 @@ const project = (street, x, y, z = 0) =>
 
 function paint(street) {
   const sheet = document.createElement('canvas');
-  sheet.width = 3280;
-  sheet.height = 2380;
+  sheet.width = 3800;
+  sheet.height = 2730;
   const c = sheet.getContext('2d');
-  c.setTransform(2, 0, 0, 2, 1660, 1450);
+  c.setTransform(2, 0, 0, 2, 1970, 1780);
   const p = (...args) => project(street, ...args);
   let seed = 321;
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -185,34 +185,59 @@ export function createMap(canvas, street) {
   canvas.width = w * 2;
   canvas.height = h * 2;
   c.scale(2, 2);
-  return (position, target, focusX, width = w, full = false) => {
+  return (drive, focusX, width = w, full = false) => {
+    const { pose, steps, stop: target } = drive;
+    const position = pose.x;
     if (canvas.width !== width * 2) {
       canvas.width = width * 2;
       c.scale(2, 2);
     }
     // Keep tappable places still between discoveries. On the centre display,
     // frame the whole proposed trip only after the driver accepts it.
-    const gap = target ? target.x - position : 0;
-    const zoom = street ? 1 : Math.min(1, 254 / Math.max(1, Math.abs(gap)));
-    const focus = street
-      ? Math.max(position - 242, Math.min(position + 242, 93 + 0.55 * focusX))
-      : position + gap / 2;
-    const [fx, fy] = project(street, focus, 0);
-    const ox = street ? (full ? width / 2 : 325) : target ? 376 : 336,
-      oy = street ? 200 : target ? 182 : 249;
+    const path = [pose, ...steps.map((s) => s.to)];
+    const focus = Math.max(position - 210, Math.min(position + 210, 93 + 0.55 * focusX));
+    let [fx, fy] = project(street, focus, 0);
+    let zoom = 1,
+      ox = full ? width / 2 : 325,
+      oy = 200;
+    if (street) {
+      fx -= pose.y * 0.44;
+      fy -= pose.y * 0.33;
+      oy += Math.max(0, (position - focus) * 0.13);
+    } else {
+      const coords = path.map((p) => project(false, p.x, p.y));
+      const xs = coords.map((p) => p[0]),
+        ys = coords.map((p) => p[1]);
+      const left = Math.min(...xs),
+        right = Math.max(...xs),
+        top = Math.min(...ys),
+        bottom = Math.max(...ys);
+      zoom = Math.min(1, 365 / Math.max(1, right - left), 276 / Math.max(1, bottom - top));
+      fx = (left + right) / 2;
+      fy = (top + bottom) / 2;
+      ox = target ? 418 : 330;
+      oy = target ? 192 : 253;
+    }
     const point = (x, y = 0) => {
       const [px, py] = project(street, x, y);
       return [ox + (px - fx) * zoom, oy + (py - fy) * zoom];
     };
-    const sx = ox - (fx + 830) * zoom,
-      sy = oy - (fy + 725) * zoom;
+    const sx = ox - (fx + 985) * zoom,
+      sy = oy - (fy + 890) * zoom;
+    c.fillStyle = '#f0f2f4';
+    c.fillRect(0, 0, width, h);
     c.drawImage(sheet, sx, sy, (sheet.width * zoom) / 2, (sheet.height * zoom) / 2);
-    const [x, y] = point(position);
+    const [x, y] = point(pose.x, pose.y);
+    const [aheadX, aheadY] = point(
+      pose.x + Math.cos(pose.heading),
+      pose.y + Math.sin(pose.heading),
+    );
+    const bearing = Math.atan2(aheadY - y, aheadX - x);
+
     if (street) {
       c.save();
       c.translate(x, y);
-      c.rotate(-0.38);
-      if (target && target.x < position) c.rotate(Math.PI);
+      c.rotate(bearing + Math.PI);
       c.shadowColor = '#303031aa';
       c.shadowBlur = 7;
       c.shadowOffsetY = 4;
@@ -234,8 +259,9 @@ export function createMap(canvas, street) {
       c.restore();
       return point;
     }
-    const end = target ? target.x : 540;
-    const route = [point(position), point(end), point(end, target ? target.side : 420)];
+    const route = target
+      ? path.map((p) => point(p.x, p.y))
+      : [point(position), point(630), point(630, 420)];
     c.save();
     c.lineCap = 'round';
     c.lineJoin = 'round';
@@ -251,7 +277,7 @@ export function createMap(canvas, street) {
       c.stroke();
     }
     if (target) {
-      const [tx, ty] = route[2];
+      const [tx, ty] = point(target.x, target.side);
       c.beginPath();
       c.arc(tx, ty, 12, 0, Math.PI * 2);
       c.fillStyle = '#ff4945';
@@ -261,7 +287,7 @@ export function createMap(canvas, street) {
       c.stroke();
     }
     c.translate(x, y);
-    c.rotate(0.507 + (end < position ? Math.PI : 0));
+    c.rotate(bearing + Math.PI / 2);
     c.shadowColor = '#1661b46b';
     c.shadowBlur = 13;
     c.beginPath();

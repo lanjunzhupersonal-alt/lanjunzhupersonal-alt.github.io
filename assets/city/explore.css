@@ -234,58 +234,93 @@
 .drive-turn,
 .drive-destination {
   left: 13.2%;
-  padding: 1.6cqw 2.25cqw;
+  padding: 1.5cqw 2.1cqw;
   font-size: 3cqw;
+  font-variant-numeric: tabular-nums;
 }
-.drive-turn {
+.drive-driver .drive-turn {
   top: 5%;
   display: flex;
   align-items: center;
-  gap: 1.4cqw;
+  gap: 1.7cqw;
+  color: #fff;
+  background: linear-gradient(115deg, #122a41f5, #172638eb);
+  box-shadow:
+    inset 0 0 0 1px #ffffff26,
+    0 0.7cqw 2cqw #142a4430;
+}
+.drive-driver:has(.drive-request:not([hidden]), .drive-trip:not([hidden])) .drive-turn,
+.drive-driver:has(.drive-trip:not([hidden])) .drive-destination {
+  visibility: hidden;
 }
 #city .drive-turn svg {
-  width: 5cqw;
-  height: 5cqw;
-  color: #087cf5;
-  stroke-width: 2.3;
+  width: 5.1cqw;
+  height: 5.1cqw;
+  color: #6edbff;
+  stroke-width: 2.65;
+}
+.drive-turn b {
+  font-size: 3.45cqw;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
 }
 .drive-turn span,
-.drive-destination span {
+.drive-destination strong {
   display: block;
-  font-size: 2.72cqw;
-  color: #58636f;
-  margin-top: 0.36cqw;
+  font-size: 2.62cqw;
+  font-weight: 500;
+  color: #d1dae7;
+  margin-top: 0.37cqw;
 }
-.drive-destination {
+.drive-driver .drive-destination {
   bottom: 5%;
-  max-width: 77%;
+  max-width: 33.5%;
+  background: #ffffffed;
+  box-shadow: 0 0.4cqw 2cqw #152a4120;
 }
-.drive-driver[data-mode='3d'] .drive-destination {
-  max-width: 33%;
+.drive-destination span {
   font-size: 2.72cqw;
+  font-weight: 500;
+  color: #39485a;
+}
+.drive-destination b {
+  font-size: 3.05cqw;
+  color: #07644f;
+  letter-spacing: -0.03em;
+}
+.drive-destination strong {
+  color: #475564;
+  line-height: 1.24;
+  text-wrap: balance;
 }
 .drive-driver .drive-request,
 .drive-driver .drive-trip {
   top: 5%;
   left: 13.2%;
   width: 83.8%;
-  padding: 2.3cqw 3cqw;
-  font-size: 3.65cqw;
-  box-shadow: 0 2cqw 5cqw #081c3c33;
-  background: #fffffff7;
+  padding: 2.4cqw 2.7cqw;
+  font-size: 3.53cqw;
+  box-shadow:
+    inset 0 0 0 1px #ffffff2e,
+    0 1cqw 3cqw #081c3c2e;
+  color: white;
+  background: linear-gradient(115deg, #132b42f7, #162336eb);
   z-index: 3;
 }
 .drive-request small,
 .drive-trip small,
 .drive-trip span {
-  font-size: 2.88cqw;
-  color: #536373;
+  font-size: 2.72cqw;
+  color: #cedcea;
 }
 .drive-request strong,
 .drive-trip strong {
   display: block;
-  margin: 0.7cqw 0 2cqw;
-  line-height: 1.3;
+  margin: 0.65cqw 0 2cqw;
+  line-height: 1.24;
+}
+.drive-trip strong {
+  margin-bottom: 0.55cqw;
 }
 .drive-request > div,
 .drive-actions {
@@ -296,13 +331,14 @@
   flex: 1;
   font-size: 3.07cqw;
   border-radius: 2.35cqw;
-  background: #e9eef3;
+  background: #ffffff18;
+  color: white;
   height: 8.35cqw;
   font-weight: 600;
 }
 #city button[data-action='accept'] {
-  background: #087cf5;
-  color: white;
+  background: #75ddff;
+  color: #0c2239;
 }
 .drive-district {
   width: 93.05%;

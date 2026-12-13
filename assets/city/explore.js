@@ -1,5 +1,6 @@
-import { createStreet } from './street.js?v=avenue2';
-import { createMap } from './map.js?v=avenue2';
+import { createDrive, metresPerUnit } from './route.js?v=drive3';
+import { createStreet } from './street.js?v=drive3';
+import { createMap } from './map.js?v=drive3';
 
 const zh = document.documentElement.lang.startsWith('zh');
 const t = (cn, en) => (zh ? cn : en);
@@ -99,7 +100,7 @@ const icons = {
   route: 'M21 3 3 11l8 2 2 8Z',
   restart: 'M3 4v6h6m-5-1a9 9 0 1 1 0 7',
   straight: 'M12 21V3m-7 7 7-7 7 7',
-  turn: 'M7 21V11a4 4 0 0 1 4-4h9m-5-5 5 5-5 5',
+  turn: 'M17 21V11a4 4 0 0 0-4-4H3m5-5L3 7l5 5',
   check: 'm4 12 5 5L20 6',
 };
 function icon(id) {
@@ -192,8 +193,10 @@ const film = find('video'),
   request = find('.drive-request'),
   list = find('.drive-list');
 const driverMap = createMap(driver.querySelector('canvas'), false);
+const drive = createDrive();
 const streetScene = createStreet(driver.querySelector('canvas'));
-let perspective = true;
+let perspective = !!streetScene;
+btn('perspective').hidden = !streetScene;
 const trip = find('.drive-trip');
 function changeView() {
   driver.dataset.mode = perspective ? '3d' : '2d';
@@ -218,7 +221,6 @@ try {
     if (places.some((p) => p.id === id)) saved.add(id);
 } catch {}
 let showing = 'both',
-  position = -40,
   active,
   pending = null,
   destination = null;
@@ -269,12 +271,12 @@ function overview() {
   miniFilm.fillRect(252, 175, 32, 32);
   miniNav.fillStyle = '#112233ed';
   miniNav.beginPath();
-  miniNav.roundRect(90, 23, pending ? 550 : 180, 69, 15);
+  miniNav.roundRect(90, 23, pending ? 550 : 237, 69, 15);
   miniNav.fill();
   miniNav.fillStyle = 'white';
   miniNav.font = '600 29px system-ui';
   miniNav.fillText(
-    pending ? t('副驾请求更改目的地', 'New destination request') : '↑   5th Ave',
+    pending ? t('副驾请求更改目的地', 'New destination request') : drive.pose.road,
     108,
     66,
   );
@@ -418,10 +420,10 @@ function openList() {
       '</p>';
 }
 function draw() {
-  (perspective ? streetScene : driverMap)(position, destination);
+  (perspective ? streetScene : driverMap)(drive);
   const full = passenger.classList.contains('map-only');
   const width = stacked.matches ? 690 : 932;
-  const point = passengerMap(position, destination, focusX, width, full);
+  const point = passengerMap(drive, focusX, width, full);
   places.forEach(({ x, y }, i) => {
     const [a, b] = point(x, y);
     pins[i].style.left = (Math.min(full ? width - 100 : 560, Math.max(100, a)) * 100) / width + '%';
@@ -430,40 +432,51 @@ function draw() {
   overview();
 }
 function directions() {
-  root.classList.toggle('driving', playing && !pending && list.hidden);
-
-  const metres = destination
-    ? Math.ceil((Math.abs(position - destination.x) * 3) / 10) * 10
-    : Math.round((4600 - (position + 40) * 3) / 100) * 100;
+  const { pose, steps, remaining } = drive;
+  const turn = steps.find((s) => s.turn);
+  const distance = (m) =>
+    m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.max(1, Math.ceil(m / 5) * 5) + ' m';
+  const metres = destination ? remaining * metresPerUnit : 4600 - (pose.x + 40) * metresPerUnit;
   const minutes = Math.ceil(metres / 310);
-  const distance = metres < 1000 ? metres + ' m' : (metres / 1000).toFixed(1) + ' km';
-  const label = destination?.name || t('纽约中央车站', 'Grand Central Terminal');
-  const turn = arrived
+  const dest = destination?.name || t('纽约中央车站', 'Grand Central Terminal');
+  const info = arrived
+    ? t('已到达目的地', 'Destination reached')
+    : minutes + t(' 分钟', ' min') + ' · ' + distance(metres);
+  const action = arrived
     ? t('已到达', 'Arrived')
-    : destination && destination.x < position
-      ? t('掉头', 'Turn back')
-      : t('直行', 'Continue');
-  trip.innerHTML =
+    : turn
+      ? steps[0].turn
+        ? t('左转', 'Turn left')
+        : distance(steps[0].length * metresPerUnit)
+      : destination
+        ? distance(metres)
+        : t('直行', 'Continue');
+  const street = turn?.onto || pose.road;
+  const html =
+    icon(arrived ? 'check' : turn ? 'turn' : 'straight') +
+    '<div><b>' +
+    action +
+    '</b><span>' +
+    street +
+    '</span></div>';
+  const guide = find('.drive-turn');
+  if (guide.innerHTML !== html) guide.innerHTML = html;
+  const label = find('.drive-destination');
+  const eta = arrived ? '' : '<b>' + minutes + t(' 分钟', ' min') + '</b> · ' + distance(metres);
+  const summary = (eta ? '<span>' + eta + '</span>' : '') + '<strong>' + dest + '</strong>';
+  if (label.innerHTML !== summary) label.innerHTML = summary;
+  if (trip.hidden) return;
+  const details =
     '<small>' +
     t('当前行程', 'Current trip') +
     '</small><strong>' +
-    label +
-    '</strong><span>5th Ave · ' +
-    (arrived ? t('已到达', 'Arrived') : minutes + t(' 分钟', ' min') + ' · ' + distance) +
-    '</span>';
-  find('.drive-turn').innerHTML =
-    icon(arrived ? 'check' : destination && destination.x < position ? 'turn' : 'straight') +
-    '<div><b>' +
-    turn +
-    '</b><span>5th Ave</span></div>';
-  find('.drive-destination').innerHTML =
-    '<strong>' +
-    label +
+    dest +
     '</strong><span>' +
-    (arrived
-      ? t('已到达目的地', 'Destination reached')
-      : minutes + t(' 分钟', ' min') + ' · ' + distance) +
+    pose.road +
+    ' · ' +
+    info +
     '</span>';
+  if (trip.innerHTML !== details) trip.innerHTML = details;
 }
 function updatePlay() {
   root.classList.toggle('driving', playing && !pending && list.hidden);
@@ -476,9 +489,10 @@ function respond(accept) {
   if (accept) {
     manualUntil = 0;
     destination = pending;
-    arrived = false;
+    drive.plan(destination);
+    arrived = drive.arrived;
     choose(destination);
-    playing = !reduced.matches;
+    playing = !arrived && !reduced.matches;
   }
   pending = null;
   request.hidden = true;
@@ -497,10 +511,13 @@ function respond(accept) {
 }
 function restart() {
   pending = destination = null;
-  perspective = true;
+  drive.reset();
+  velocity = 11;
+  find('.drive-speed').textContent = '24';
+  perspective = !!streetScene;
   changeView();
   showVideo(true);
-  position = -40;
+
   manualUntil = 0;
   arrived = false;
   request.hidden = true;
@@ -538,13 +555,20 @@ root.addEventListener('click', (e) => {
       changeView();
       break;
     case 'navigation':
-      trip.hidden = true;
+      if (!trip.hidden) trip.hidden = true;
+      else if (!pending && streetScene) {
+        perspective = !perspective;
+        changeView();
+      }
       break;
     case 'trip':
-      if (!pending) trip.hidden = !trip.hidden;
+      if (!pending) {
+        trip.hidden = !trip.hidden;
+        directions();
+      }
       break;
     case 'explore':
-      choose(nearby(position), true);
+      choose(nearby(drive.pose.x), true);
       manualUntil = 0;
       break;
     case 'toggle-film':
@@ -690,35 +714,42 @@ function nearby(x) {
   return places.find((place, i) => x < [78, 186, 307, Infinity][i]);
 }
 
+// Ease into corners and brake on the final approach. A route change
+// preserves the current speed as well as the position and heading.
+let velocity = 11;
 function frame(now) {
   frameId = 0;
   if (!playing || !visible || document.hidden) return;
   if (now - lastFrame >= 32) {
     const dt = Math.min(0.09, (now - lastFrame) / 1000);
-    const before = position;
     lastFrame = now;
     if (!pending && list.hidden) {
-      if (destination) {
-        const diff = destination.x - position;
-        position += Math.sign(diff) * Math.min(Math.abs(diff), dt * 32);
-        if (now >= manualUntil && !gesture && videoPlaying && nearby(position) !== nearby(before))
-          choose(nearby(position));
-        if (Math.abs(diff) < 0.1) {
-          arrived = true;
-          playing = false;
-          updatePlay();
-          updateActions();
-        }
-      } else {
-        position += dt * 11;
-        if (position > 456) position = -40;
-        if (now >= manualUntil && !gesture && videoPlaying) {
-          const place = nearby(position);
-          if (active !== place) choose(place);
-        }
+      const before = drive.pose.x;
+      const [current, next] = drive.steps;
+      const bendLimit = current?.turn ? 15 : next?.turn ? Math.sqrt(225 + 42 * current.length) : 32;
+      const stopLimit = Math.sqrt(46 * drive.remaining);
+      const speed = destination ? Math.min(32, bendLimit, stopLimit) : 11;
+      velocity = Math.min(speed, velocity + dt * 21);
+      drive.advance(dt * velocity);
+      if (drive.arrived) velocity = 0;
+      const speedText = String(
+        Math.round(velocity <= 11 ? (velocity * 24) / 11 : 24 + (velocity - 11) * 0.7),
+      );
+      const dial = find('.drive-speed');
+      if (dial.textContent !== speedText) dial.textContent = speedText;
+      if (drive.arrived) {
+        arrived = true;
+        playing = false;
+        updatePlay();
+        updateActions();
       }
-      if (before !== position) draw();
-      if (Math.floor(before / 4) !== Math.floor(position / 4) || arrived) directions();
+      if (now >= manualUntil && !gesture && videoPlaying && drive.pose.y === 0) {
+        const place = nearby(drive.pose.x);
+        if (active !== place && (!destination || nearby(before) !== place || arrived))
+          choose(place);
+      }
+      draw();
+      directions();
     }
   }
   schedule();
