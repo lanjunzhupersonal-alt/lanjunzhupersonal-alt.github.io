@@ -200,3 +200,15 @@ html:lang(zh-CN) {--intro-measure: 36em}
   .journey-earth figcaption {min-height: 4.5rem; justify-content: flex-start}
   .earth-event {text-align: start}
 }
+
+/* Keep the Chinese journey headline in two phrases beside the globe. */
+@media screen {
+  .journey:lang(zh-CN) {container-type: inline-size}
+  .journey:lang(zh-CN) .journey-line .phrase {display: block; white-space: nowrap}
+  .journey:lang(zh-CN) .section-display {font-size: min(var(--display-size), 13cqw)}
+}
+@media screen and (min-width: 768px) {
+  .journey:lang(zh-CN) {display: grid; grid-template-columns: 60% 40%; align-items: center}
+  .journey:lang(zh-CN) .section-display {grid-area: 1 / 1; font-size: min(var(--display-size), 8cqw)}
+  .journey:lang(zh-CN) .journey-earth {grid-area: 1 / 2; width: 100%; margin: 0}
+}
