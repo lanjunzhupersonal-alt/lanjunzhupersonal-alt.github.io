@@ -52,7 +52,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The two original screens share the same reading width. */
 .city-page .casehead h1 span {
   display: inline-block;
 }
@@ -106,11 +105,33 @@
 .city-credits summary {
   cursor: pointer;
 }
+.city-page .city-credits p {
+  max-width: none;
+  margin: 0.8rem 0;
+  font: inherit;
+}
 .city-credits ul {
-  padding-left: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .city-credits li {
-  margin: 5px 0;
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 0.75em;
+  margin: 0.5em 0;
+  line-height: 1.65;
+}
+.city-credits li > a {
+  align-self: start;
+  justify-self: start;
+}
+@media (max-width: 520px) {
+  .city-credits li {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 0.8em;
+  }
 }
 .city-page [hidden] {
   display: none !important;
@@ -174,7 +195,21 @@
 .drive-cabin {
   position: relative;
   aspect-ratio: 1984/793;
-  background: #333 url(cabin.webp?v=avenue2) center/cover no-repeat;
+  background: #333 url(cabin.webp?v=avenue2) center/100% 100% no-repeat;
+}
+/* Extend the right air vent across the centre controls in every cockpit view. */
+.drive-cabin::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 39%;
+  top: 79.05%;
+  width: 18%;
+  height: 8%;
+  background: inherit;
+  background-size: 800% 1250%;
+  background-position: 63.35% 85.925%;
+  mask-image: linear-gradient(to right, transparent, black 11% 89%, transparent);
 }
 .drive-screen {
   position: absolute;
