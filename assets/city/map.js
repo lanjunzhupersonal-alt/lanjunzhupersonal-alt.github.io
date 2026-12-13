@@ -1,282 +1,279 @@
-// A schematic of Museum Mile. Distances and times belong to the prototype.
-export const car = [-182, 140];
-const avenue = 140;
-const block = 90;
-const project = ([x, y], height = 0) => [
-  380 + x * 0.88 + y * 0.75,
-  244 - x * 0.42 + y * 0.58 - height,
-];
+// Two projections of the same illustrative stretch of Museum Mile.
+// x follows Fifth Avenue south, y is the offset towards Madison Avenue.
+const project = (street, x, y, z = 0) =>
+  street
+    ? [-1.04 * x - 0.84 * y, 0.42 * x - 0.68 * y - z]
+    : [0.5 * x - 0.9 * y, -0.9 * x - 0.5 * y];
 
-export function routeTo([x, y], alternate) {
-  const turn = x + (alternate ? -block : 0);
-  const path = [car, [turn, avenue], [turn, 0]];
-  if (alternate) path.push([x, 0]);
-  if (y) path.push([x, y]);
-  return path;
-}
-
-function drawDistrict(ctx) {
-  let seed = 325;
-  function random() {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  const pick = (list) => list[Math.floor(random() * list.length)];
-  function shape(points, fill, stroke, weight = 1) {
-    ctx.beginPath();
-    for (const [x, y] of points) ctx.lineTo(x, y);
+function paint(street) {
+  const sheet = document.createElement('canvas');
+  sheet.width = street ? 2880 : 3280;
+  sheet.height = 2380;
+  const c = sheet.getContext('2d');
+  c.setTransform(2, 0, 0, 2, 1660, 1450);
+  const p = (...args) => project(street, ...args);
+  let seed = 321;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  function path(points, fill, stroke, size = 1) {
+    c.beginPath();
+    for (const v of points) c.lineTo(...v);
     if (fill) {
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
+      c.closePath();
+      c.fillStyle = fill;
+      c.fill();
     }
     if (stroke) {
-      ctx.lineWidth = weight;
-      ctx.strokeStyle = stroke;
-      ctx.stroke();
+      c.lineWidth = size;
+      c.strokeStyle = stroke;
+      c.stroke();
     }
   }
-  const line = (a, b, color, width) => shape([project(a), project(b)], null, color, width);
-  const lot = (x, y, w, d, h = 0) =>
-    [
-      [x, y],
-      [x + w, y],
-      [x + w, y + d],
-      [x, y + d],
-    ].map((p) => project(p, h));
-  ctx.fillStyle = '#1c2c40';
-  ctx.fillRect(-800, -800, 2400, 2200);
-  shape(lot(-980, -750, 1960, 750), '#123738');
-  // Winding paths and tree canopy along the edge of Central Park.
+  function rect(x, y, w, d, z = 0) {
+    return [p(x, y, z), p(x + w, y, z), p(x + w, y + d, z), p(x, y + d, z)];
+  }
+  const line = (x, y, a, b, color, n) => path([p(x, y), p(a, b)], null, color, n);
+  function oval(x, y, w, h, colour, angle = 0) {
+    c.fillStyle = colour;
+    c.beginPath();
+    c.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.fillStyle = '#faf9f4';
+  c.fillRect(-1200, -1200, 2400, 2400);
+  path(rect(-1100, -1000, 2200, 1000), '#b9df99');
   for (let j = 0; j < 7; j++) {
-    const path = [];
-    for (let x = -900; x <= 900; x += 6)
-      path.push(project([x, -27 - j * 90 + 14 * Math.sin(x / 37 + j)]));
-    shape(path, null, '#315050', 2);
+    const a = [];
+    for (let i = -940; i < 940; i += 4) a.push(p(i, -51 - 92 * j + 17 * Math.cos(i / 45 + j * 2)));
+    path(a, null, '#eaf2ce', 5);
   }
-  for (let i = 0; i < 5800; i++) {
-    const [x, y] = project([random() * 1750 - 875, -random() * 640 - 9]);
-    ctx.fillStyle = pick(['#113333', '#1c4442', '#153b3c', '#1c4243', '#28514d']);
-    ctx.beginPath();
-    ctx.arc(x, y, 2 + random() * 6, 0, Math.PI * 2);
-    ctx.fill();
+  const lake = p(95, -288);
+  for (const [pad, color] of [
+    [12, '#9acc85'],
+    [8, '#f3f4d3'],
+    [3, '#76bddd'],
+    [0, '#98d3f0'],
+  ])
+    oval(...lake, 206 + pad, 121 + pad, color, street ? -0.38 : -1.07);
+  for (let i = 0; i < 1150; i++) {
+    const x = random() * 1550 - 600,
+      y = -random() * 600 - 20;
+    if (((x - 95) / 223) ** 2 + ((y + 288) / 145) ** 2 < 1.08) continue;
+    oval(...p(x, y), 6 + random() * 9, 6, '#79b9684a');
   }
-  ctx.beginPath();
-  ctx.ellipse(73, 78, 258, 107, -0.35, 0, Math.PI * 2);
-  ctx.fillStyle = '#102c44';
-  ctx.fill();
-  ctx.strokeStyle = '#446065';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  for (let y = 0; y < 850; y += avenue) {
-    line([-1000, y], [1000, y], '#35475c', 17);
-    line([-1000, y], [1000, y], '#243549', 14);
-    line([-1000, y], [1000, y], '#607188', 0.6);
+  const road = street ? '#a0a7ad' : '#b7bdbe';
+  for (let y = 0; y < 900; y += 156) {
+    line(-950, y, 950, y, '#fff', street ? 47 : 31);
+    line(-950, y, 950, y, road, street ? 31 : 22);
+    if (street) {
+      c.setLineDash([6, 5]);
+      for (const offset of [-5, 5]) line(-950, y + offset, 950, y + offset, '#ffffffbd', 0.9);
+      c.setLineDash([]);
+    }
   }
-  for (let x = -945; x < 950; x += block) {
-    line([x, 0], [x, 850], '#34465c', 10);
-    line([x, 0], [x, 850], '#26374b', 8);
-    if (x === -45 || x === 315) line([x, 0], [x, -158], '#3a535b', 5);
+  const objects = [];
+  function tree(x, y, size) {
+    const [a, b] = p(x, y);
+    oval(a + 4, b + 1, size * 1.25, size * 0.56, '#3f652e36', 0.22);
+    if (!street) return;
+    objects.push({
+      depth: b,
+      draw() {
+        c.fillStyle = '#9e8c76';
+        c.fillRect(a - 1.5, b - size, 3, size);
+        const grad = c.createRadialGradient(a - 3, b - 2 * size, 0, a, b - size * 1.6, size * 1.52);
+        grad.addColorStop(0, random() > 0.5 ? '#cceba5' : '#bde591');
+        grad.addColorStop(1, '#76a464');
+        oval(a, b - size * 1.53, size, size * (1.04 + random() * 0.54), grad);
+      },
+    });
   }
-  const buildings = [];
-  for (let x = -945; x < 950; x += block) {
-    for (let y = 0; y < 820; y += avenue) {
-      shape(lot(x + 6, y + 10, 78, 120), '#172333', '#405268', 0.8);
-      for (let j = 0; j < 2; j++) {
-        const count = 3 + Math.floor(random() * 4);
-        for (let k = 0; k < count; k++) {
-          const left = x + 9 + j * 37,
-            top = y + 13 + (k * 114) / count;
-          const height = 5 + random() ** 2 * 43;
-          buildings.push({
-            left,
-            top,
-            w: 27 + random() * 9,
-            d: 114 / count - 2,
-            height,
-            depth: project([left, top])[1],
-          });
+  for (let i = 0; i < 530; i++) {
+    const x = random() * 1400 - 520,
+      y = -random() * 360 - 42;
+    if (((x - 95) / 230) ** 2 + ((y + 288) / 155) ** 2 > 1 && !(x > 365 && x < 490 && y > -153))
+      tree(x, y, 5 + random() * 10);
+  }
+  function building(x, y, w, d, h, feature = false) {
+    const a = rect(x, y, w, d),
+      b = rect(x, y, w, d, h);
+    if (!street) {
+      path(a, feature ? '#d9ccbf' : '#e8e5dd', '#d9d7d0', 0.7);
+      return;
+    }
+    path(rect(x + h * 0.22, y - h * 0.12, w, d), '#656a7638');
+    objects.push({
+      depth: a[1][1],
+      draw() {
+        path([a[0], a[1], b[1], b[0]], feature ? '#c3b6a4' : '#c4c0ba');
+        path([a[1], a[2], b[2], b[1]], feature ? '#d4cab9' : '#d9d6d1');
+        path(b, feature ? '#fff4de' : random() > 0.45 ? '#edeae4' : '#f4efe8', '#ffffffb5', 0.8);
+        if (h > 32) path(rect(x + 4, y + 5, w * 0.5, d * 0.43, h), '#dedbd4', '#f8f8f5', 1.2);
+      },
+    });
+  }
+  for (let x = -630; x < 900; x += 90) {
+    line(x, 0, x, 900, '#fff', street ? 27 : 20);
+    line(x, 0, x, 900, road, street ? 18 : 14);
+    if (street) {
+      for (const sign of [-1, 1])
+        for (let j = -13; j < 14; j += 3) line(x + 13 * sign, j, x + 18 * sign, j, '#f9fafc', 1.55);
+      for (let j = -8; j <= 8; j += 3) line(x + j, 19, x + j, 24, 'white', 1.45);
+    }
+    for (let y = 0; y < 730; y += 156) {
+      if (street)
+        for (let i = 0; i < 4; i++) {
+          tree(x + 20 + i * 17, y + 22, 6 + random() * 4);
+          if (!y) tree(x + 16 + i * 18, -26, 6 + random() * 6);
         }
+      for (let j = 0; j < 4; j++) {
+        const museum = !y && j === 0 && (x === 0 || x === 180);
+        if (museum) {
+          building(x + 16, 29, 58, 29, 27, true);
+          continue;
+        }
+        for (let col = 0; col < 2; col++)
+          building(
+            x + 15 + col * 31,
+            y + 28 + j * 28,
+            27 + random() * 3,
+            24 + random() * 3,
+            10 + random() ** 2 * (j ? 61 : 23),
+          );
       }
     }
   }
-  buildings.sort((a, b) => a.depth - b.depth);
-  for (const { left, top, w, d, height } of buildings) {
-    const base = lot(left, top, w, d),
-      roof = lot(left, top, w, d, height);
-    shape([base[0], base[3], roof[3], roof[0]], '#162335');
-    shape([base[2], base[3], roof[3], roof[2]], '#233449');
-    for (let z = 3; z < height - 1; z += 4) {
-      const a = project([left + 2, top + d], z),
-        b = project([left + w - 2, top + d], z);
-      shape([a, b], null, '#1a2a3e', 1.1);
-      if (random() > 0.52) {
-        const mid = left + 4 + random() * (w - 10);
-        shape([project([mid, top + d], z), project([mid + 3, top + d], z)], null, '#bcaa84', 1);
-      }
+  building(367, -106, 115, 73, 24, true);
+  building(391, -126, 67, 97, 38, true);
+  objects.sort((a, b) => a.depth - b.depth).forEach((o) => o.draw());
+  function label(text, x, y, angle, fill, size = 12) {
+    c.save();
+    c.translate(...p(x, y));
+    c.rotate(angle);
+    c.textAlign = 'center';
+    c.font = '600 ' + size + 'px -apple-system, sans-serif';
+    c.fillStyle = fill;
+    c.fillText(text, 0, 4);
+    c.restore();
+  }
+  for (let x = -450; x < 800; x += 180) {
+    label('5th Ave', x + 45, 1, street ? -0.38 : -1.065, 'white', 14);
+    label('Madison Ave', x + 48, 156, street ? -0.38 : -1.065, 'white');
+    label('E ' + (90 - x / 90) + ' St', x, 78, street ? 0.68 : 0.51, 'white', 11);
+  }
+  label('Central Park', 235, -121, street ? -0.38 : -1.065, '#477c3c', 17);
+  if (!street)
+    for (const [name, x, y, color] of [
+      ['Cooper Hewitt', 45, 40, '#c25182'],
+      ['Guggenheim', 220, 45, '#b45281'],
+      ['The Met', 430, -65, '#bf5e89'],
+      ['Carnegie Hill', 134, 240, '#807969'],
+      ['Upper East Side', 440, 245, '#807969'],
+      ['Reservoir', 75, -270, '#457da3'],
+      ['Café', 324, 117, '#c28039'],
+      ['The Dalton School', 292, 300, '#94663c'],
+    ]) {
+      label(name, x, y, 0, color, 14);
     }
-    shape(roof, pick(['#35475a', '#3d5065', '#314257', '#293d52', '#405268']), '#4a6074', 0.65);
-    if (random() > 0.38)
-      shape(lot(left + 4, top + 4, w * 0.36, d * 0.37, height), '#293b4f', '#4a5a6f', 0.7);
-  }
-  for (const [text, x, y, angle] of [
-    ['5TH AVE', -110, 0, -0.445],
-    ['MADISON AVE', 110, 140, -0.445],
-    ['PARK AVE', 310, 280, -0.445],
-    ['E 90TH ST', 225, 71, 0.66],
-    ['E 84TH ST', -45, 230, 0.66],
-    ['CENTRAL PARK', -100, -188, -0.38],
-  ]) {
-    ctx.save();
-    ctx.translate(...project([x, y]));
-    ctx.rotate(angle);
-    ctx.font = '500 11px -apple-system, sans-serif';
-    ctx.fillStyle = '#b7cbd7';
-    ctx.textAlign = 'center';
-    ctx.fillText(text, 0, 3);
-    ctx.restore();
-  }
+  return sheet;
 }
 
-export function createMap(container, canvas, markers) {
-  const ctx = canvas.getContext('2d');
-  const atlas = document.createElement('canvas');
-  atlas.width = 3000;
-  atlas.height = 2000;
-  const atlasCtx = atlas.getContext('2d');
-  atlasCtx.setTransform(2, 0, 0, 2, 720, 520);
-  drawDistrict(atlasCtx);
-  let zoom = 1,
-    pan = [0, 0],
-    drag,
-    route,
-    savedOnly = false;
-  let width, height, scale;
-  function screen(point) {
-    const [x, y] = project(point);
-    return [width / 2 + (x - 380) * scale + pan[0], height / 2 + (y - 244) * scale + pan[1]];
-  }
-  function draw() {
-    const ratio = Math.min(devicePixelRatio, 2);
-    width = container.clientWidth;
-    height = container.clientHeight;
-    if (!width || !height) return;
-    if (
-      canvas.width !== Math.round(width * ratio) ||
-      canvas.height !== Math.round(height * ratio)
-    ) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+export function createMap(canvas, street) {
+  const sheet = paint(street),
+    c = canvas.getContext('2d');
+  const w = street ? 690 : 674,
+    h = 386;
+  canvas.width = w * 2;
+  canvas.height = h * 2;
+  c.scale(2, 2);
+  return (position, target, focusX) => {
+    // Keep tappable places still between discoveries. On the centre display,
+    // frame the whole proposed trip only after the driver accepts it.
+    const gap = target ? target.x - position : 0;
+    const zoom = street ? 1 : Math.min(1, 254 / Math.max(1, Math.abs(gap)));
+    const focus = street
+      ? Math.max(position - 242, Math.min(position + 242, 93 + 0.55 * focusX))
+      : position + gap / 2;
+    const [fx, fy] = project(street, focus, 0);
+    const ox = street ? 345 : target ? 376 : 336,
+      oy = street ? 200 : target ? 182 : 249;
+    const point = (x, y = 0) => {
+      const [px, py] = project(street, x, y);
+      return [ox + (px - fx) * zoom, oy + (py - fy) * zoom];
+    };
+    const sx = ox - (fx + 830) * zoom,
+      sy = oy - (fy + 725) * zoom;
+    c.drawImage(sheet, sx, sy, (sheet.width * zoom) / 2, (sheet.height * zoom) / 2);
+    const [x, y] = point(position);
+    if (street) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(-0.38);
+      if (target && target.x < position) c.rotate(Math.PI);
+      c.shadowColor = '#303031aa';
+      c.shadowBlur = 7;
+      c.shadowOffsetY = 4;
+      for (const [a, b, width, height, r, color] of [
+        [-23, -9, 46, 21, 7, '#4c483e'],
+        [-23, -11, 46, 20, 7, '#ffbb20'],
+        [-17, -10, 31, 18, 6, '#293542'],
+        [-10, -9, 18, 16, 4, '#ffcf46'],
+        [-22, -7, 3, 5, 1, '#fff'],
+        [-22, 2, 3, 5, 1, '#fff'],
+      ]) {
+        c.beginPath();
+        c.roundRect(a, b, width, height, r);
+        c.fillStyle = color;
+        c.fill();
+        c.shadowBlur = 0;
+        c.shadowOffsetY = 0;
+      }
+      c.restore();
+      return point;
     }
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    scale = Math.max(
-      height / 980,
-      Math.min(width / 650, Math.max(width / 800, height / 590)) * zoom,
-    );
-    container.classList.toggle('compact-map', width < 550);
-    ctx.fillStyle = '#192b3e';
-    ctx.fillRect(0, 0, width, height);
-    const limits = [730 * scale - width / 2, 490 * scale - height / 2].map((v) => Math.max(0, v));
-    pan = pan.map((v, i) => Math.max(-limits[i], Math.min(limits[i], v)));
-    ctx.drawImage(
-      atlas,
-      width / 2 - 740 * scale + pan[0],
-      height / 2 - 504 * scale + pan[1],
-      1500 * scale,
-      1000 * scale,
-    );
-    for (const marker of markers) {
-      marker.element.hidden =
-        Boolean(route && route.id !== marker.id) || Boolean(savedOnly && !marker.saved);
-      const [x, y] = screen(marker.coords);
-      const half = marker.element.offsetWidth / 2 + 5;
-      const offset = x >= 0 && x <= width ? Math.max(half - x, Math.min(width - half - x, 0)) : 0;
-      marker.element.style.setProperty('--shift', offset + 'px');
-      marker.element.style.left = x + 'px';
-      marker.element.style.top = y + 'px';
+    const end = target ? target.x : 540;
+    const route = [point(position), point(end), point(end, target ? target.side : 420)];
+    c.save();
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (const v of route) c.lineTo(...v);
+    for (const [width, col] of [
+      [19, '#fff'],
+      [16, '#1469d7'],
+      [11, '#349aff'],
+    ]) {
+      c.strokeStyle = col;
+      c.lineWidth = width;
+      c.stroke();
     }
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    if (route) {
-      const points = routeTo(route.coords, route.alternate);
-      ctx.beginPath();
-      for (const point of points) ctx.lineTo(...screen(point));
-      ctx.lineWidth = 9;
-      ctx.strokeStyle = '#051d32';
-      ctx.stroke();
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = '#32cdea';
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#5be3ff';
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#dbfcff';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+    if (target) {
+      const [tx, ty] = route[2];
+      c.beginPath();
+      c.arc(tx, ty, 12, 0, Math.PI * 2);
+      c.fillStyle = '#ff4945';
+      c.fill();
+      c.lineWidth = 4;
+      c.strokeStyle = '#fff';
+      c.stroke();
     }
-    const [x, y] = screen(car);
-    if (!route) {
-      const start = screen([-410, 140]);
-      const trace = ctx.createLinearGradient(...start, x, y);
-      trace.addColorStop(0, '#52d7ff00');
-      trace.addColorStop(1, '#59dfff');
-      ctx.beginPath();
-      ctx.moveTo(...start);
-      ctx.lineTo(x, y);
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = trace;
-      ctx.stroke();
-    }
-    ctx.save();
-    ctx.translate(x, y);
-    const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 44);
-    halo.addColorStop(0, '#21d8ffc9');
-    halo.addColorStop(1, '#0abfff00');
-    ctx.fillStyle = halo;
-    ctx.fillRect(-45, -45, 90, 90);
-    ctx.rotate(route && route.coords[0] < car[0] ? 1.12 - Math.PI : 1.12);
-    ctx.beginPath();
-    ctx.moveTo(0, -15);
-    ctx.lineTo(11, 12);
-    ctx.lineTo(0, 7);
-    ctx.lineTo(-11, 12);
-    ctx.closePath();
-    ctx.fillStyle = '#50e4ff';
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
-  }
-  function reset() {
-    zoom = 1;
-    pan = [0, 0];
-    draw();
-  }
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pan };
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (drag?.id !== e.pointerId) return;
-    pan = [drag.pan[0] + e.clientX - drag.x, drag.pan[1] + e.clientY - drag.y];
-    draw();
-  });
-  canvas.addEventListener('lostpointercapture', () => {
-    drag = null;
-  });
-  new ResizeObserver(draw).observe(container);
-  return {
-    reset,
-    zoomBy(factor) {
-      zoom = Math.min(2.3, Math.max(0.8, zoom * factor));
-      draw();
-    },
-    show(nextRoute, filter) {
-      route = nextRoute;
-      savedOnly = filter;
-      reset();
-    },
+    c.translate(x, y);
+    c.rotate(0.507 + (end < position ? Math.PI : 0));
+    c.shadowColor = '#1661b46b';
+    c.shadowBlur = 13;
+    c.beginPath();
+    c.arc(0, 0, 24, 0, Math.PI * 2);
+    c.fillStyle = '#147efb';
+    c.fill();
+    c.lineWidth = 5;
+    c.strokeStyle = 'white';
+    c.stroke();
+    c.beginPath();
+    c.moveTo(0, -15);
+    c.lineTo(12, 12);
+    c.lineTo(0, 7);
+    c.lineTo(-12, 12);
+    c.fillStyle = '#fff';
+    c.fill();
+    c.restore();
   };
 }
