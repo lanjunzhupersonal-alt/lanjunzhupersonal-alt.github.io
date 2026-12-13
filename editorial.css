@@ -221,8 +221,9 @@ html:lang(zh-CN) .journey-line {max-width: 10em}
 .index-preview {position: sticky; top: max(8vh, 2rem); padding-top: .5rem}
 .index-image {aspect-ratio: 1.6; background: #f4f4f3}
 .index-preview img {display: block; width: 100%; height: 100%; object-fit: contain}
-/* Frame the map and full video up to the original passenger display’s right rail. */
-.index-grid img[src*="/passenger-city.webp"] {object-fit: cover; object-position: 83.3% center}
+/* Keep both screens of the wide cockpit demo visible. */
+.index-image:has(> img[src*="/city/cockpit-"]),
+.index-grid .index-thumb[src*="/city/cockpit-"] {aspect-ratio: 1216 / 487; background: transparent}
 .index-preview figcaption {display: flex; flex-wrap: wrap; align-items: baseline; gap: .7rem; margin-top: .55rem; font: var(--type-small); color: var(--muted)}
 
 

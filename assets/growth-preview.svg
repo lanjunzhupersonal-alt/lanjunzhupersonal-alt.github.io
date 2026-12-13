@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="Helvetica Neue,Arial,sans-serif">
-  <title>NIGHTOLOGY Growth Dashboard · Fictional data</title>
+  <title>Growth Dashboard · Fictional data</title>
   <rect width="960" height="600" fill="#f5f7f3"/>
   <path fill="#143931" d="M0 0h960v92H0z"/>
   <g fill="white" font-size="28" font-weight="600">
-    <text x="47" y="57" letter-spacing="1.2">NIGHTOLOGY</text>
+    <text x="47" y="57" letter-spacing="1.2">Store overview</text>
     <text x="912" y="56" text-anchor="end" font-size="24" font-weight="400">Sample data</text>
   </g>
   <g font-size="26" fill="#213932">
