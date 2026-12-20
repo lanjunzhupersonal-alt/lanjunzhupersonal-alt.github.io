@@ -1,0 +1,25 @@
+.e12-study article > section {
+  display: grid;
+  grid-template-columns: 40% 53%;
+  justify-content: space-between;
+  align-items: center;
+  break-inside: avoid;
+}
+.e12-study article section + section {
+  margin-top: clamp(2.75rem, 5vw, 4.5rem);
+}
+.e12-study article h2 {
+  margin: 0 0 .45em;
+  font-size: clamp(1.45rem, 2.25vw, 2rem);
+  line-height: 1.25;
+}
+.e12-study article p {
+  max-width: 42ch;
+  color: var(--muted);
+}
+:lang(zh-CN) .e12-study article p { max-width: 23em; text-wrap: balance; }
+.e12-study article figure { margin: 0; }
+@media (max-width: 760px) {
+  .e12-study article > section { grid-template-columns: 1fr; gap: 1.2rem; }
+  .e12-study article p, :lang(zh-CN) .e12-study article p { max-width: 100%; }
+}
