@@ -23,6 +23,7 @@
     pillows:t('此处为枕套本身的尺寸，请先核对枕芯大小。枕套成对出售。','Check the dimensions of your pillows. Pillowcases are sold in pairs.')
   };
   const colors = {
+    black:[t('冷黑','Cold Black'),t('冷调黑色，深邃利落，光泽平滑含蓄。','A cool black with a smooth, understated sheen.')],
     beige:[t('米色格纹','Beige plaid'),t('象牙白底色上交织暖米色与柔灰色的细格纹。','Fine beige and grey checks on an ivory ground.')],
     red:[t('红色格纹','Red plaid'),t('深酒红格纹，交织细致的金色与象牙白线条。','Deep burgundy plaid with fine lines of gold and ivory.')],
     brown:[t('黑棕格纹','Black & brown plaid'),t('黑色与暖棕交织的低饱和格纹，色调变化柔和。','Soft black checks woven with warm brown.')],
@@ -39,6 +40,7 @@
     flat:[[102,102],[102,112],[240,250],[245,270]],
     pillows:[[19,29],[20,36],[48,74]]
   };
+  const family=c=>c==='black'?'solid':stripes.includes(c)?'stripe':'plaid';
   const priceLists = [
     {cover:[270,290],sheet:[150,160],pillows:[80,90]},
     {cover:[180,200],sheet:[90,100],pillows:[60,70]}
@@ -46,7 +48,7 @@
   const isSheet = k => k==='flat'||k==='fitted';
   const otherSheet = k => k==='flat'?'fitted':'flat';
   const sizeFor = (key,i) => key==='pillows'?Math.min(2,i):i;
-  const price = ({key,color,size,qty}) => qty*priceLists[+textured(color)][isSheet(key)?'sheet':key][size%2];
+  const price = ({key,color,size,qty}) => qty*priceLists[+(textured(color)||color==='black')][isSheet(key)?'sheet':key][size%2];
   const total = rows => rows.reduce((n,line)=>n+price(line),0);
   const physical = item => item.qty*(item.key==='pillows'?2:1);
   const photo = ({key,color}) => media+(color==='red'?'':color+'-')+key+'.jpg';
@@ -67,7 +69,7 @@
     return label;
   }
 
-  // The December release changed the initial selection. Both versions share the same catalogue.
+  // Both flows use the same product variants and prices for comparison.
   const bag=new Map();
   let version=1, mode, profile, sheet, base, items, included, draft;
   const lines=()=>Object.values(items).filter(item=>included.has(item.key));
@@ -79,15 +81,20 @@
     included=new Set([['cover'],['cover','pillows'],['cover',sheet,'pillows']][i]);
     render();
   }
-  function start() {
+  function start(color='red') {
     profile=0;
     sheet='fitted';
-    base='red';
+    base=color;
+    $('#comparison-product').value=base;
+    demo.classList.toggle('is-cleo',!version);
+    $('.store-options').hidden=!version;
+    $('.legacy-options').hidden=!!version;
     items=Object.fromEntries(Object.keys(names).map(key=>[key,{key,qty:1,color:base,size:0}]));
     bag.clear();
     updateCount();
-    chooseKit(version?0:2);
-    product();
+    demo.querySelectorAll('[data-act="version"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===version)));
+    if(version){$('.legacy-options').replaceChildren();chooseKit(0);product();}
+    else legacyPage('cover');
   }
   function recommend(i,subject) {
     profile=i;
@@ -100,17 +107,20 @@
 
   const button=(act,text,attrs='')=>'<button type="button" data-act="'+act+'" '+attrs+'>'+text+'</button>';
   const link=(act,text,key)=>button(act,text,'class="shop-link" aria-haspopup="dialog" data-key="'+key+'"');
+  function swatchImage(c) {
+    const ext=['red','mono','beige'].includes(c)?'png':'jpg';
+    return c==='black'?'<span class="black-fabric"></span>':'<img alt="" src="'+media+c+'-swatch.'+ext+'">';
+  }
   function swatches(selected,edit=false) {
-    function group(stripe) {
-      const buttons=Object.keys(colors).filter(c=>stripes.includes(c)===stripe).map(c=>{
-        const ext=['red','mono','beige'].includes(c)?'png':'jpg';
-        return button(edit?'fabric':'color','<img alt="" src="'+media+c+'-swatch.'+ext+'">',
-          'aria-label="'+colors[c][0]+'" title="'+colors[c][0]+'" data-color="'+c+'" aria-pressed="'+(selected===c)+'"');
-      });
-      return '<div class="swatches"><span>'+(stripe?t('条纹','Stripe'):t('格纹','Plaid'))+'</span>'+buttons.join('')+'</div>';
+    const groups={plaid:t('格纹','Plaid'),solid:t('纯色','Solid'),stripe:t('条纹','Stripe')};
+    function group(type) {
+      const buttons=Object.keys(colors).filter(c=>family(c)===type).map(c=>
+        button(edit?'fabric':'color',swatchImage(c),
+          'aria-label="'+colors[c][0]+'" title="'+colors[c][0]+'" data-color="'+c+'" aria-pressed="'+(selected===c)+'"'));
+      return '<div class="swatches"><span>'+groups[type]+'</span>'+buttons.join('')+'</div>';
     }
-    const active=stripes.includes(selected);
-    return group(active)+'<details class="all-colors"><summary><span>'+t('查看全部颜色','View all colours')+'</span><span>'+t('收起颜色','Show fewer colours')+'</span></summary>'+group(!active)+'</details>';
+    const active=family(selected);
+    return group(active)+'<details class="all-colors"><summary><span>'+t('查看全部颜色','View all colours')+'</span><span>'+t('收起颜色','Show fewer colours')+'</span></summary>'+Object.keys(groups).filter(type=>type!==active).map(group).join('')+'</details>';
   }
   const track=$('.photo-track');
   function markPhoto() {
@@ -119,17 +129,64 @@
   }
   track.addEventListener('scroll',markPhoto,{passive:true});
   function product() {
-    $('#product-name').textContent=textured(base)?t('80支肌理棉 被套','80s Textured Cotton Duvet Cover'):t('120支皮马棉 被套','120s Pima Cotton Duvet Cover');
+    $('#product-name').textContent=clothName(base)+' '+t('被套','Duvet Cover');
     $('#pattern').textContent=colors[base][0];
     $('#pattern-note').textContent=colors[base][1];
     $('#patterns').innerHTML=swatches(base);
-    const pics=[photo({key:'cover',color:base})];
-    if(base==='red')pics.push(...[0,1,2].map(i=>media+'red-detail'+i+'.jpg'));
-    track.innerHTML=pics.map((src,i)=>'<img src="'+src+'" alt="'+colors[base][0]+' '+names.cover+' '+(i+1)+'">').join('');
+    gallery('cover');
+  }
+  function gallery(key) {
+    const pics=[photo({key,color:base})];
+    if(key==='cover'&&['red','beige','black'].includes(base))pics.push(...[0,1,2].map(i=>media+base+'-detail'+i+'.jpg'));
+    track.innerHTML=pics.map((src,i)=>'<img src="'+src+'" alt="'+colors[base][0]+' '+names[key]+' '+(i+1)+'">').join('');
     track.scrollLeft=0;
     $('.photo-nav').innerHTML=pics.length===1?'':pics.map((_,i)=>button('photo','','data-i="'+i+'" aria-label="'+t('商品图 ','Photo ')+(i+1)+'" aria-current="'+(i===0)+'"')).join('');
     track.tabIndex=pics.length===1?-1:0;
   }
+  // The August Cleo theme had one product per page. Related links start
+  // a fresh size selection, while the cart survives navigation between pieces.
+  let legacyKey='cover';
+  const clothName = color => color==='black'?t('80支纯棉','80s Cotton'):
+    textured(color)?t('80支肌理棉','80s Textured Cotton'):t('120支皮马棉','120s Pima Cotton');
+  function legacyPage(key) {
+    legacyKey=key;
+    const line=items[key];
+    line.size=0;
+    const title=clothName(base)+' '+names[key]+(key==='pillows'?t('（2只装）',' (pair)'):'')+' - '+colors[base][0];
+    const choices=dimensions[key].map((dims,i)=>button('legacy-size',
+      sizeText(key,i).replace(/^US /,''),'data-i="'+i+'" aria-pressed="'+(i===0)+'"')).join('');
+    const related=Object.keys(names).filter(k=>k!==key).map(k=>
+      button('legacy-product','<img src="'+photo(items[k])+'" alt="'+names[k]+'">','data-key="'+k+'" title="'+names[k]+'"')).join('');
+    const swatches=Object.keys(colors).filter(c=>family(c)===family(base)&&textured(c)===textured(base)).map(c=>
+      button('legacy-color',swatchImage(c),'data-color="'+c+'" aria-pressed="'+(base===c)+'" aria-label="'+colors[c][0]+'" title="'+colors[c][0]+'"')).join('');
+    const details=[
+      [t('详情','Details'),(key==='pillows'?t('一对枕套','One pair of pillowcases'):t('单件','One item')+' · '+names[key])+' · '+t('不含被芯和枕芯。','Inserts not included.')],
+      [t('面料与手感','Fabric & feel'),clothName(base)+' · '+colors[base][1]],
+      [t('洗护','Care'),t('请按照商品洗标上的说明清洗。','Follow the instructions on the care label.')]
+    ].map(([title,copy])=>'<details><summary>'+title+'</summary><p>'+copy+'</p></details>').join('');
+    $('.legacy-options').innerHTML=
+      '<div class="legacy-title"><h3>'+title+'</h3><span id="legacy-price" aria-live="polite">'+money(price(line))+'</span></div>'+
+      '<div class="legacy-sizes" role="group" aria-label="'+titles[key]+'">'+choices+
+      button('more','<span aria-hidden="true">+</span> '+t('更多尺寸','More Sizes'),'aria-expanded="false"')+'</div>'+
+      '<div class="legacy-fabrics">'+swatches+'</div><p>'+colors[base][1]+'</p>'+
+      button('add',t('加入购物车','Add to Cart'),'class="legacy-buy" aria-haspopup="dialog"')+
+      '<div class="legacy-details">'+details+'</div><h4>'+t('搭配成套','Complete the set')+'</h4>'+
+      '<div class="legacy-related">'+related+'</div>'+
+      '<p class="demo-disclosure">'+t('旧版选购演示 · 仅展示部分花色，不会产生真实订单。','Original flow · Selected colours. No orders will be placed.')+'</p>';
+    if(matchMedia('(min-width:801px)').matches)$('.legacy-details details').open=true;
+    gallery(key);
+  }
+  function showProduct() {
+    const bar=$('.compare-bar');
+    const offset=$('.store-bar').getBoundingClientRect().top-bar.offsetHeight;
+    window.scrollBy({top:offset,behavior:'instant'});
+  }
+  function chooseColor(color) {
+    base=color;
+    $('#comparison-product').value=color;
+    Object.values(items).forEach(item=>item.color=color);
+  }
+
   function row(item,index,cart=false) {
     const {key,color,qty}=item;
     const name=key==='pillows'?t('枕套 · 一对','Pillowcases · Pair'):names[key];
@@ -143,12 +200,6 @@
     return '<div class="piece"><img src="'+photo(item)+'" alt=""><div><b>'+name+'</b><p>'+colors[color][0]+'</p><p>'+fit(item)+'</p>'+amount+links+'</div><div>'+money(price(item))+(cart?'':link('edit',t('编辑','Edit'),key))+'</div></div>';
   }
   function render() {
-    demo.querySelectorAll('[data-act="version"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===version)));
-    const initial=mode===(version?0:2) && included.size===(version?1:3) && sheet==='fitted' &&
-      lines().every(item=>item.color==='red' && item.size===0 && item.qty===1);
-    $('#entry-note').textContent=initial
-      ? (version?t('默认仅被套 · $270','Cover only · $270'):t('默认四件套 · $500','Full set · $500'))
-      : t('当前合计 · $','Total · $')+total(lines());
     demo.querySelectorAll('[data-act="kit"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===mode)));
     const current=lines(), set=mode===2, i=set?profile:items.cover.size;
     $('#measure').textContent=titles[set?'fitted':'cover'];
@@ -160,7 +211,7 @@
     $('#pieces').innerHTML=current.map((item,i)=>row(item,i)).join('')+(extras.length?'<div class="extras">'+extras.map(k=>link('edit','+ '+names[k],k)).join('')+'</div>':'');
     const cost=money(total(current))+' USD';
     $('#total').textContent=cost;
-    $('[data-act="add"]').textContent=t('加入购物车','Add to cart')+' — '+cost;
+    $('.store-options [data-act="add"]').textContent=t('加入购物车','Add to cart')+' — '+cost;
     $('#shop-status').textContent=parts+', '+cost;
   }
   function panel(title,html,actions) {
@@ -253,6 +304,10 @@
   }
 
   demo.addEventListener('change',event=>{
+    if(event.target.id==='comparison-product'){
+      start(event.target.value);
+      showProduct();
+    }
     if(event.target.id==='item-count'){
       draft.qty=Number(event.target.value);
       $('#item-cost').textContent=money(price(draft));
@@ -265,19 +320,39 @@
     switch(act) {
       case 'version':
       case 'reset': {
+        if(act==='version'&&version===i)break;
         if(act==='version')version=i;
-        start();
-        // Keep both flows aligned at the purchase options, even on a small phone.
-        const bar=$('.compare-bar');
-        const offset=$('.sets').getBoundingClientRect().top-bar.offsetHeight;
-        window.scrollBy({top:offset,behavior:'instant'});
+        start(act==='reset'?'red':base);
+        showProduct();
         break;
       }
+      case 'legacy-size':
+        items[legacyKey].size=i;
+        $('#legacy-price').textContent=money(price(items[legacyKey]));
+        demo.querySelectorAll('[data-act="legacy-size"]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+        break;
+      case 'more':
+        b.setAttribute('aria-expanded',String($('.legacy-sizes').classList.toggle('expanded')));
+        b.querySelector('span').textContent=b.getAttribute('aria-expanded')==='true'?'−':'+';
+        break;
+      case 'legacy-color': {
+        const size=items[legacyKey].size;
+        chooseColor(color);
+        legacyPage(legacyKey);
+        $('[data-act="legacy-size"][data-i="'+size+'"]').click();
+        $('.legacy-fabrics [aria-pressed="true"]').focus({preventScroll:true});
+        break;
+      }
+      case 'legacy-product':
+        legacyPage(key);
+        showProduct();
+        $('.legacy-title h3').tabIndex=-1;
+        $('.legacy-title h3').focus({preventScroll:true});
+        break;
       case 'kit': chooseKit(i); break;
       case 'photo': track.scrollTo({left:track.clientWidth*i,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});break;
       case 'color':
-        base=color;
-        Object.values(items).forEach(item=>item.color=base);
+        chooseColor(color);
         product();
         render();
         $('#patterns [aria-pressed="true"]').focus({preventScroll:true});
@@ -310,7 +385,7 @@
       case 'save':save();break;
       case 'close':dialog.close();break;
       case 'add':
-        for(const item of lines()){
+        for(const item of (version?lines():[items[legacyKey]])){
           const id=[item.key,item.color,item.size].join('/');
           bag.set(id,{...item,qty:(bag.get(id)?.qty||0)+item.qty});
         }
@@ -332,6 +407,11 @@
   dialog.addEventListener('click',e=>{
     if(e.target===dialog && e.clientX<dialog.getBoundingClientRect().left)dialog.close();
   });
-  start();
+  for(const c of ['red','black','beige','brown','sand','mono','blue','cream']){
+    $('#comparison-product').add(new Option(colors[c][0],c));
+  }
+  const query=new URLSearchParams(location.search);
+  version=query.get('version')==='cleo'?0:1;
+  start(query.get('pattern')==='black'?'black':'red');
   demo.hidden=false;
 })();

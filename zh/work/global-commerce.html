@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="我从零搭建了 NIGHTOLOGY 的 Shopify 海外独立站。看中同一张床品图，有人只想换被套，有人想照着买一整套。我把选配放在同一页，每次调整都能看到买了哪几件、尺寸是否合适、总共多少钱。"><title>NIGHTOLOGY 海外独立站 · 朱蓝君</title><link rel="alternate" hreflang="en" href="../../work/global-commerce.html?lang=en"><link rel="icon" href="../../assets/icon.png"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="../../editorial.css"><link rel="stylesheet" href="../../editorial-inner.css"><link rel="stylesheet" media="screen" href="../../layout.css"><script defer src="../../site.js"></script><link rel="stylesheet" href="../../assets/bedding/studio.css?v=drawers1"><script defer src="../../assets/bedding/studio.js?v=drawers1"></script></head><body id="top" class="inner-edition shop-case"><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="shell"><a class="signature" href="../index.html" aria-label="朱蓝君，首页"><strong>朱蓝君</strong><span>用户体验设计师与产品经理</span></a></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="我从零搭建了 NIGHTOLOGY 的 Shopify 海外独立站。看中同一张床品图，有人只想换被套，有人想照着买一整套。我把选配放在同一页，每次调整都能看到买了哪几件、尺寸是否合适、总共多少钱。"><title>NIGHTOLOGY 海外独立站 · 朱蓝君</title><link rel="alternate" hreflang="en" href="../../work/global-commerce.html?lang=en"><link rel="icon" href="../../assets/icon.png"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="../../editorial.css"><link rel="stylesheet" href="../../editorial-inner.css"><link rel="stylesheet" media="screen" href="../../layout.css"><script defer src="../../site.js"></script><link rel="stylesheet" href="../../assets/bedding/studio.css?v=cleo2"><script defer src="../../assets/bedding/studio.js?v=cleo2"></script></head><body id="top" class="inner-edition shop-case"><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="shell"><a class="signature" href="../index.html" aria-label="朱蓝君，首页"><strong>朱蓝君</strong><span>用户体验设计师与产品经理</span></a></div>
 <nav class="rail" aria-label="导航"><a href="../index.html#experience">经历</a><a href="../work/index.html" aria-current="location">案例</a><a href="#contact">联系</a><a class="lang" href="../../work/global-commerce.html?lang=en" hreflang="en" lang="en" aria-label="Switch to English">English</a></nav></header><main id="main"><section class="casehead shell" data-project="global-commerce">
 <a class="back" href="index.html">项目索引</a>
 <h1>NIGHTOLOGY 海外独立站</h1>
@@ -8,16 +8,17 @@
 <li><a href="../../assets/nightology-storefront.webp" target="_blank" rel="noopener">首页截图 ↗</a></li></ul>
 </section>
 <section class="shell shop-demo" id="prototype" aria-labelledby="shop-label" hidden>
-<div class="demo-guide"><h2 id="shop-label">选购原型</h2><p>同一款 $270 起的被套，点进来默认买到什么？</p></div>
+<div class="demo-guide"><h2 id="shop-label">选购原型</h2><p>试着配齐一套床品，再切换版本，比较两种买法。</p></div>
 <div class="compare-bar">
 <div role="group" aria-label="对比选购流程"><button data-act="version" data-i="0">改版前</button><button data-act="version" data-i="1">改版后</button></div>
-<span id="entry-note" aria-live="polite"></span><button type="button" data-act="reset">重置</button>
+<select id="comparison-product" aria-label="对比花色"></select><button type="button" data-act="reset">重置</button>
 </div>
 <div class="store-bar"><img alt="NIGHTOLOGY" width="100" height="12" src="../../assets/bedding/nightology-logo-1030.svg"><button type="button" data-act="cart" aria-haspopup="dialog">购物车 (<span id="bag-count">0</span>)</button></div>
 <div class="store">
 <div class="store-image" role="group" aria-label="商品图">
 <div class="photo-track" tabindex="0"></div><div class="photo-nav"></div>
 </div>
+<div class="legacy-options" hidden></div>
 <div class="store-options">
 <p class="crumb">选购 › Studio 系列 › 被套</p>
 <h3 id="product-name"></h3>
@@ -46,13 +47,13 @@
 </section>
 <article class="shell shopping-story" id="case-study" aria-label="选购体验设计">
 <section data-reveal>
-<div class="reason"><h2>为什么多了 230 美元？</h2><p>我把同一花色的被套、床笠、床单和枕套排在一起，方便买家挑单件。用手机从列表走到详情页时，我发现红格纹被套标价 270 美元起，进去却变成了 500 美元。页面替买家选了整套。</p><p>我让详情页沿用买家点进来的选择。点被套就从被套开始，想配齐可以直接加一对枕套，或切到四件套。清单逐项列出价格，两只枕套按一对计价。</p></div>
-<div class="phone-pair"><figure><a href="../../assets/bedding/before.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="844" src="../../assets/bedding/before.jpg" alt="改版前 · 默认整套，$500"></a><figcaption>改版前 · 默认整套，$500</figcaption></figure><figure><a href="../../assets/bedding/after.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="844" src="../../assets/bedding/after.jpg" alt="改版后 · 默认被套，$270"></a><figcaption>改版后 · 默认被套，$270</figcaption></figure></div></section>
+<div class="reason"><h2>买一套，要打开几个商品页？</h2><p>在 8 月的 Cleo 版里，买家选好被套，往下滑到「搭配成套」，才能找到同色的床笠和枕套。要配齐四件，就得分别打开三个商品页，每次都要重新选尺寸，最后到购物车核对总价。</p><p>我把这三个商品页里的选择放到了一起。只换被套的人仍然可以直接买一件。想配齐的人可以选「被套 + 枕套」或「床品组合」，在同一页核对每件的尺寸、价格和整套合计。</p></div>
+<div class="phone-pair"><figure><a href="../../assets/bedding/compare-before-zh.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="890" src="../../assets/bedding/compare-before-zh.jpg" alt="8 月 Cleo 版 · 逐件选购"></a><figcaption>8 月 Cleo 版 · 逐件选购</figcaption></figure><figure><a href="../../assets/bedding/compare-after-zh.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="890" src="../../assets/bedding/compare-after-zh.jpg" alt="新版 · 同页选配"></a><figcaption>新版 · 同页选配</figcaption></figure></div></section>
 <section data-reveal>
 <div class="reason"><h2>该量被芯，还是量床垫？</h2><p>只换被套，买家最容易找到的是被芯标签。选整套，床笠能不能包住床垫也很重要。我让尺寸问题跟着购买方式变，单买或搭配枕套时问被芯的长宽，选四件套时问床垫尺寸，并标明床笠适用的厚度。</p><p>我在美式尺码旁写出实际长宽，也保留了公制选项。比如选 180 × 200 cm 的床垫，页面会配好 220 × 240 cm 的被套。家里的被芯不同，可以只改这一件。</p></div>
 <div class="phone-pair"><figure><a href="../../assets/bedding/insert.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="844" src="../../assets/bedding/insert.jpg" alt="单买 · 对照被芯标签"></a><figcaption>单买 · 对照被芯标签</figcaption></figure><figure><a href="../../assets/bedding/mattress.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="844" src="../../assets/bedding/mattress.jpg" alt="整套 · 核对床垫尺寸"></a><figcaption>整套 · 核对床垫尺寸</figcaption></figure></div></section>
 <section data-reveal>
-<div class="reason"><h2>换一张床单，其他几件照旧</h2><p>有人喜欢把床单掖进床垫下，有人习惯用带松紧边的床笠。我把「换成床单」放在床笠旁边。换完后，被套和枕套的选择保留，整套可以一次加入购物车。</p><p>我用手机把这条路径走到了结账页。换成床单后，购物车里有三行、共四件。被套 290 美元，床单 160 美元，枕套两只合计 80 美元。商品页、购物车和结账页的商品小计都是 530 美元。</p></div>
+<div class="reason"><h2>换一张床单，其他几件照旧</h2><p>有人喜欢把床单掖进床垫下，有人习惯用带松紧边的床笠。我把「换成床单」放在床笠旁边。换完后，被套和枕套的选择保留，整套可以一次加入购物车。</p><p>我用红色格纹、180 × 200 cm 的床垫试了一遍。换成床单后，购物车里有三行、共四件。被套 290 美元，床单 160 美元，枕套两只合计 80 美元。商品页、购物车和结账页的商品小计都是 530 美元。</p></div>
 <div class="phone-pair"><figure><a href="../../assets/bedding/swap.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="844" src="../../assets/bedding/swap.jpg" alt="单独更换床单"></a><figcaption>单独更换床单</figcaption></figure><figure><a href="../../assets/bedding/cart.jpg" target="_blank" rel="noopener"><img loading="lazy" width="390" height="844" src="../../assets/bedding/cart.jpg" alt="购物车 · 四件商品，三行明细"></a><figcaption>购物车 · 四件商品，三行明细</figcaption></figure></div></section>
 </article>
 <div class="shell nextwrap" data-reveal><a class="nextcase" href="silk-eye-masks.html"><span>下一个项目</span><strong>真丝眼罩研发</strong></a></div></main><footer id="contact" class="end"><div class="shell"><p class="end-note" data-reveal>我在北京。如果你正在开发新品，或准备把品牌带到海外市场，欢迎写信聊聊。</p><div class="end-links"><a class="mail" href="mailto:lanjunzhu.work@gmail.com">lanjunzhu.work@gmail.com</a></div><div class="end-credit"><span>Lanjun Zhu · 北京</span><a href="#top">回到顶部</a></div></div></footer></body></html>

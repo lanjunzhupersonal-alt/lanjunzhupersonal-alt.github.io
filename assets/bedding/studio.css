@@ -48,7 +48,6 @@
 .compare-bar div {background:#f1f1f1;border-radius:99px;display:flex;padding:3px;flex:none}
 .compare-bar div button {min-height:34px;padding:0 18px;border-radius:99px}
 .compare-bar [aria-pressed=true] {background:#fff;box-shadow:0 1px 4px #0002;font-weight:600}
-#entry-note {margin-right:auto;color:var(--sub)}
 .store-bar {height:66px}
 .store-bar button {min-height:44px}
 .store-bar img {width:100px;height:auto}
@@ -162,6 +161,49 @@ html:has(#shop-drawer[open]) {overflow:hidden}
   .photo-track img {object-fit:contain}
 }
 @media(max-width:360px) {
-  #entry-note {font-size:11px}
   .drawer-body .piece {grid-template-columns:40px minmax(0,1fr) auto;gap:6px;font-size:12px}
+}
+
+/* The archived Cleo product uses an inline picker and separate product links. */
+.shop-demo [hidden] {display:none!important}
+.shop-demo #comparison-product {font:inherit;max-width:44%;margin-right:auto}
+.black-fabric {display:block;background:#151418;width:26px;height:20px}
+.swatches .black-fabric {margin:0}
+.swatches [aria-pressed=true] .black-fabric {outline:1px solid;outline-offset:1px}
+.is-cleo .photo-nav {display:none}
+.is-cleo .store {padding-top:35px}
+.is-cleo .photo-track {gap:10px;background:#fff}
+.is-cleo .photo-track img {object-fit:cover}
+.legacy-options {font-size:12px;line-height:1.35;max-width:395px;margin:auto;width:100%}
+.legacy-title {display:flex;justify-content:space-between;gap:10px}
+.legacy-title h3 {font-weight:500}
+.legacy-sizes {margin:56px 0}
+.legacy-sizes button {position:relative;display:block;text-align:left;min-height:26px;color:#696969;padding-left:20px}
+.legacy-sizes [aria-pressed=true] {color:#111}
+.legacy-sizes [aria-pressed=true]:before {content:'';position:absolute;left:6px;top:calc(50% - 2px);border-radius:50%;background:currentColor;width:4px;height:4px}
+.legacy-sizes button[data-act=more] {padding:0;color:inherit;min-height:32px}
+.legacy-sizes:not(.expanded) button[data-act=legacy-size]:nth-child(n+3)[aria-pressed=false] {display:none}
+.legacy-fabrics {display:flex;gap:8px;margin-bottom:8px}
+.legacy-fabrics button {position:relative}
+.legacy-fabrics img,.legacy-fabrics .black-fabric {display:block;width:40px;height:30px}
+.legacy-fabrics [aria-pressed=true]:after {content:'';position:absolute;top:8px;left:8px;width:4px;height:4px;border-radius:50%;background:#111;box-shadow:0 0 1px #fff}
+.legacy-fabrics [data-color=black]:after {background:#fff}
+.legacy-options .legacy-buy {width:100%;border:1px solid #777;min-height:34px;margin:54px 0 20px;letter-spacing:.06em}
+.legacy-buy:hover {background:#191919;color:#fff}
+.legacy-details details {border-bottom:1px solid #ccc}
+.legacy-details summary {list-style:none;cursor:pointer;padding-block:9px}
+.legacy-details summary::-webkit-details-marker {display:none}
+.legacy-details details p {color:#555;line-height:1.5;margin-bottom:14px}
+.legacy-options h4 {margin:53px 0 10px}
+.legacy-related {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.legacy-related img {display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.legacy-related button:hover {outline:1px solid #222}
+@media(max-width:800px){
+  .is-cleo .store {padding-top:50px}
+  .legacy-options {margin:24px 0 0;max-width:none;font-size:12px}
+  .is-cleo .photo-track {aspect-ratio:auto;height:auto;max-height:none}
+  .is-cleo .photo-track img {height:auto;aspect-ratio:3/4;flex-basis:calc(100% - 32px);width:calc(100% - 32px)}
+  .is-cleo .photo-track img:only-child {flex-basis:100%;width:100%}
+  .legacy-sizes {margin:52px 0 54px}
+  .legacy-options h4 {margin-top:90px}
 }
