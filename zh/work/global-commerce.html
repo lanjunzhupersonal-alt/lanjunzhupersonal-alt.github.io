@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="我从零搭建了 NIGHTOLOGY 的 Shopify 海外独立站。看中同一张床品图，有人只想换被套，有人想照着买一整套。我把选配放在同一页，每次调整都能看到买了哪几件、尺寸是否合适、总共多少钱。"><title>NIGHTOLOGY 海外独立站 · 朱蓝君</title><link rel="alternate" hreflang="en" href="../../work/global-commerce.html?lang=en"><link rel="icon" href="../../assets/icon.png"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="../../editorial.css"><link rel="stylesheet" href="../../editorial-inner.css"><link rel="stylesheet" media="screen" href="../../layout.css"><script defer src="../../site.js"></script><link rel="stylesheet" href="../../assets/bedding/studio.css"><script defer src="../../assets/bedding/studio.js"></script></head><body id="top" class="inner-edition shop-case"><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="shell"><a class="signature" href="../index.html" aria-label="朱蓝君，首页"><strong>朱蓝君</strong><span>用户体验设计师与产品经理</span></a></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="我从零搭建了 NIGHTOLOGY 的 Shopify 海外独立站。看中同一张床品图，有人只想换被套，有人想照着买一整套。我把选配放在同一页，每次调整都能看到买了哪几件、尺寸是否合适、总共多少钱。"><title>NIGHTOLOGY 海外独立站 · 朱蓝君</title><link rel="alternate" hreflang="en" href="../../work/global-commerce.html?lang=en"><link rel="icon" href="../../assets/icon.png"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="../../editorial.css"><link rel="stylesheet" href="../../editorial-inner.css"><link rel="stylesheet" media="screen" href="../../layout.css"><script defer src="../../site.js"></script><link rel="stylesheet" href="../../assets/bedding/studio.css?v=drawers1"><script defer src="../../assets/bedding/studio.js?v=drawers1"></script></head><body id="top" class="inner-edition shop-case"><a class="skip" href="#main">跳到正文</a><header class="mast"><div class="shell"><a class="signature" href="../index.html" aria-label="朱蓝君，首页"><strong>朱蓝君</strong><span>用户体验设计师与产品经理</span></a></div>
 <nav class="rail" aria-label="导航"><a href="../index.html#experience">经历</a><a href="../work/index.html" aria-current="location">案例</a><a href="#contact">联系</a><a class="lang" href="../../work/global-commerce.html?lang=en" hreflang="en" lang="en" aria-label="Switch to English">English</a></nav></header><main id="main"><section class="casehead shell" data-project="global-commerce">
 <a class="back" href="index.html">项目索引</a>
 <h1>NIGHTOLOGY 海外独立站</h1>
@@ -8,25 +8,41 @@
 <li><a href="../../assets/nightology-storefront.webp" target="_blank" rel="noopener">首页截图 ↗</a></li></ul>
 </section>
 <section class="shell shop-demo" id="prototype" aria-labelledby="shop-label" hidden>
-<div class="demo-guide"><h2 id="shop-label">选购原型</h2><p>试选四件套，换成床单，再查看购物车。</p><button type="button" data-act="reset">重置</button></div>
+<div class="demo-guide"><h2 id="shop-label">选购原型</h2><p>同一款 $270 起的被套，点进来默认买到什么？</p></div>
+<div class="compare-bar">
+<div role="group" aria-label="对比选购流程"><button data-act="version" data-i="0">改版前</button><button data-act="version" data-i="1">改版后</button></div>
+<span id="entry-note" aria-live="polite"></span><button type="button" data-act="reset">重置</button>
+</div>
+<div class="store-bar"><img alt="NIGHTOLOGY" width="100" height="12" src="../../assets/bedding/nightology-logo-1030.svg"><button type="button" data-act="cart" aria-haspopup="dialog">购物车 (<span id="bag-count">0</span>)</button></div>
 <div class="store">
-<div class="store-image"><img src="../../assets/bedding/plaid.jpg" alt="红格纹床品搭配酒红色床笠" width="1080" height="1619" fetchpriority="high"></div>
+<div class="store-image" role="group" aria-label="商品图">
+<div class="photo-track" tabindex="0"></div><div class="photo-nav"></div>
+</div>
 <div class="store-options">
-<div class="store-bar"><span>NIGHTOLOGY</span><button type="button" data-act="cart" aria-haspopup="dialog">购物车 (<span id="bag-count">0</span>)</button></div>
-<h3>120 支皮马棉被套</h3>
-<div class="pattern">红色格纹</div>
-<fieldset class="sets"><legend class="sr-only">选择购买方式</legend><label><input type="radio" name="kit" value="0" checked><span>仅被套<small></small></span></label><label><input type="radio" name="kit" value="1" ><span>被套 + 枕套<small></small></span></label><label><input type="radio" name="kit" value="2" ><span>四件套<small></small></span></label></fieldset>
+<p class="crumb">选购 › Studio 系列 › 被套</p>
+<h3 id="product-name"></h3>
+<p id="pattern"></p><p id="pattern-note"></p>
+<div id="patterns"></div>
+<div class="sets" role="group" aria-label="选购组合">
+<button type="button" data-act="kit" data-i="0">仅被套</button>
+<button type="button" data-act="kit" data-i="1">被套 + 枕套</button>
+<button type="button" data-act="kit" data-i="2">床品组合</button>
+</div>
 <p id="kit-note"></p>
-<label class="size-choice"><span id="measure"></span><select id="profile"></select></label>
+<p class="shop-label" id="measure"></p>
+<button type="button" class="size-choice" aria-haspopup="dialog" data-act="measure" aria-describedby="measure"><span id="profile"></span><span class="shop-link">更改</span></button>
+<p class="shop-label contents-label">包含商品</p>
 <div id="pieces"></div>
-<p class="exclude">不含被芯和枕芯</p>
-<button type="button" class="buy" data-act="add" aria-haspopup="dialog">加入购物车 <span id="total"></span></button>
-<p class="demo-disclosure">选购流程演示 · 美元计价，不会产生真实订单。</p>
+<p class="exclude">不含被芯和枕芯。</p>
+<div class="shop-total"><span>合计</span><span id="total"></span></div>
+<button type="button" class="buy" data-act="add" aria-haspopup="dialog"></button>
+<p class="demo-disclosure">选购演示 · 仅展示部分花色，不会产生真实订单。</p>
 <div class="sr-only" role="status" id="shop-status"></div>
 </div></div>
-<dialog id="demo-cart" aria-labelledby="bag-title"><div class="bag-heading"><h3 id="bag-title">模拟购物车</h3><button data-act="close">关闭 ×</button></div>
-<div id="bag-items"></div><div class="bag-total"><span>商品小计</span><strong></strong></div>
-<button class="buy" data-act="close">继续选配</button></dialog>
+<dialog id="shop-drawer" aria-labelledby="drawer-title">
+<div class="drawer-head"><h3 id="drawer-title"></h3><button type="button" data-act="close" autofocus>关闭</button></div>
+<div class="drawer-body"></div><div class="drawer-foot"></div>
+</dialog>
 </section>
 <article class="shell shopping-story" id="case-study" aria-label="选购体验设计">
 <section data-reveal>

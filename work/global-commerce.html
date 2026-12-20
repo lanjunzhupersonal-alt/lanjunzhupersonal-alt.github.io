@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="I built NIGHTOLOGY’s international Shopify store from scratch. The same bedroom photo can draw in someone replacing a duvet cover and someone furnishing a whole bed. I designed one product page for both, with sizes, contents and prices that update as shoppers choose."><title>NIGHTOLOGY Shopify Store · Lanjun Zhu</title><link rel="alternate" hreflang="zh-CN" href="../zh/work/global-commerce.html?lang=zh"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="../editorial.css"><link rel="stylesheet" href="../editorial-inner.css"><link rel="stylesheet" media="screen" href="../layout.css"><script defer src="../site.js"></script><link rel="stylesheet" href="../assets/bedding/studio.css"><script defer src="../assets/bedding/studio.js"></script></head><body id="top" class="inner-edition shop-case"><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="shell"><a class="signature" href="../index.html" aria-label="Lanjun Zhu, home"><strong>Lanjun Zhu</strong><span>UX Designer &amp; Product Manager</span></a></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="I built NIGHTOLOGY’s international Shopify store from scratch. The same bedroom photo can draw in someone replacing a duvet cover and someone furnishing a whole bed. I designed one product page for both, with sizes, contents and prices that update as shoppers choose."><title>NIGHTOLOGY Shopify Store · Lanjun Zhu</title><link rel="alternate" hreflang="zh-CN" href="../zh/work/global-commerce.html?lang=zh"><link rel="icon" href="../assets/icon.png"><link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="../editorial.css"><link rel="stylesheet" href="../editorial-inner.css"><link rel="stylesheet" media="screen" href="../layout.css"><script defer src="../site.js"></script><link rel="stylesheet" href="../assets/bedding/studio.css?v=drawers1"><script defer src="../assets/bedding/studio.js?v=drawers1"></script></head><body id="top" class="inner-edition shop-case"><a class="skip" href="#main">Skip to content</a><header class="mast"><div class="shell"><a class="signature" href="../index.html" aria-label="Lanjun Zhu, home"><strong>Lanjun Zhu</strong><span>UX Designer &amp; Product Manager</span></a></div>
 <nav class="rail" aria-label="Navigation"><a href="../index.html#experience">Experience</a><a href="../work/index.html" aria-current="location">Projects</a><a href="#contact">Contact</a><a class="lang" href="../zh/work/global-commerce.html?lang=zh" hreflang="zh-CN" lang="zh-CN" aria-label="切换到中文">中文</a></nav></header><main id="main"><section class="casehead shell" data-project="global-commerce">
 <a class="back" href="index.html">Project index</a>
 <h1>NIGHTOLOGY Shopify Store</h1>
@@ -8,25 +8,41 @@
 <li><a href="../assets/nightology-storefront.webp" target="_blank" rel="noopener">Homepage screenshot ↗</a></li></ul>
 </section>
 <section class="shell shop-demo" id="prototype" aria-labelledby="shop-label" hidden>
-<div class="demo-guide"><h2 id="shop-label">Interactive prototype</h2><p>Try the four-piece set, swap in a flat sheet and check the cart.</p><button type="button" data-act="reset">Reset</button></div>
+<div class="demo-guide"><h2 id="shop-label">Interactive prototype</h2><p>What’s preselected when you open a $270 duvet cover?</p></div>
+<div class="compare-bar">
+<div role="group" aria-label="Compare purchase flows"><button data-act="version" data-i="0">Before</button><button data-act="version" data-i="1">After</button></div>
+<span id="entry-note" aria-live="polite"></span><button type="button" data-act="reset">Reset</button>
+</div>
+<div class="store-bar"><img alt="NIGHTOLOGY" width="100" height="12" src="../assets/bedding/nightology-logo-1030.svg"><button type="button" data-act="cart" aria-haspopup="dialog">Cart (<span id="bag-count">0</span>)</button></div>
 <div class="store">
-<div class="store-image"><img src="../assets/bedding/plaid.jpg" alt="Red plaid bedding with a burgundy fitted sheet" width="1080" height="1619" fetchpriority="high"></div>
+<div class="store-image" role="group" aria-label="Product photos">
+<div class="photo-track" tabindex="0"></div><div class="photo-nav"></div>
+</div>
 <div class="store-options">
-<div class="store-bar"><span>NIGHTOLOGY</span><button type="button" data-act="cart" aria-haspopup="dialog">Cart (<span id="bag-count">0</span>)</button></div>
-<h3>120s Pima Duvet Cover</h3>
-<div class="pattern">Red Plaid</div>
-<fieldset class="sets"><legend class="sr-only">Choose bedding</legend><label><input type="radio" name="kit" value="0" checked><span>Cover only<small></small></span></label><label><input type="radio" name="kit" value="1" ><span>Cover + cases<small></small></span></label><label><input type="radio" name="kit" value="2" ><span>4-piece set<small></small></span></label></fieldset>
+<p class="crumb">Shop › Studio collection › Duvet covers</p>
+<h3 id="product-name"></h3>
+<p id="pattern"></p><p id="pattern-note"></p>
+<div id="patterns"></div>
+<div class="sets" role="group" aria-label="Shopping options">
+<button type="button" data-act="kit" data-i="0">Cover only</button>
+<button type="button" data-act="kit" data-i="1">Cover + pillowcases</button>
+<button type="button" data-act="kit" data-i="2">Bedding bundle</button>
+</div>
 <p id="kit-note"></p>
-<label class="size-choice"><span id="measure"></span><select id="profile"></select></label>
+<p class="shop-label" id="measure"></p>
+<button type="button" class="size-choice" aria-haspopup="dialog" data-act="measure" aria-describedby="measure"><span id="profile"></span><span class="shop-link">Change</span></button>
+<p class="shop-label contents-label">Your selection</p>
 <div id="pieces"></div>
-<p class="exclude">Duvet and pillow inserts sold separately</p>
-<button type="button" class="buy" data-act="add" aria-haspopup="dialog">Add to cart <span id="total"></span></button>
-<p class="demo-disclosure">Demo only. Sample prices in USD. No orders are placed.</p>
+<p class="exclude">Duvet and pillow inserts are not included.</p>
+<div class="shop-total"><span>Total</span><span id="total"></span></div>
+<button type="button" class="buy" data-act="add" aria-haspopup="dialog"></button>
+<p class="demo-disclosure">Demo only · Selected colours. No orders will be placed.</p>
 <div class="sr-only" role="status" id="shop-status"></div>
 </div></div>
-<dialog id="demo-cart" aria-labelledby="bag-title"><div class="bag-heading"><h3 id="bag-title">Demo cart</h3><button data-act="close">Close ×</button></div>
-<div id="bag-items"></div><div class="bag-total"><span>Subtotal</span><strong></strong></div>
-<button class="buy" data-act="close">Continue shopping</button></dialog>
+<dialog id="shop-drawer" aria-labelledby="drawer-title">
+<div class="drawer-head"><h3 id="drawer-title"></h3><button type="button" data-act="close" autofocus>Close</button></div>
+<div class="drawer-body"></div><div class="drawer-foot"></div>
+</dialog>
 </section>
 <article class="shell shopping-story" id="case-study" aria-label="Design decisions">
 <section data-reveal>
