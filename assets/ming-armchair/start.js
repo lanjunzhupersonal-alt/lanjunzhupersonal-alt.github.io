@@ -32,7 +32,10 @@ function detailFallback(host,item){
   host.querySelector('canvas').hidden=true;
   host.querySelector('.ma-guide').hidden=true;
   host.querySelector('.ma-inspection').hidden=true;
-  status.textContent=t('3D is unavailable. Project photographs are below.', '暂时无法显示模型，可下滑查看成品照片。');
+  photo.src=item.photo;
+  photo.alt=item.label;
+  photo.hidden=false;
+  status.textContent=t('3D is unavailable. Showing the project photograph.', '暂时无法显示模型，已展示成品照片。');
   const button=host.querySelector('.ma-toggle');
   if(!item.drawing){button.hidden=true;return;}
   button.disabled=false;
