@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>外星人微信商城 · 交互原型</title>
+<link rel="stylesheet" href="store.css">
+<body>
+<main>
+<aside>
+  <div class="brand"><i></i>ALIENWARE</div>
+  <h1>外星人微信商城</h1>
+  <p>在首页左右滑动看产品，或从下方选择一个场景开始体验。</p>
+  <nav aria-label="场景跳转">
+    <button data-do="tab:0"><span>01</span>首页橱窗</button>
+    <button data-do="tab:1"><span>02</span>按系列选机</button>
+    <button data-do="demo"><span>03</span>自选配置与加购</button>
+    <button data-do="tab:3"><span>04</span>玩家星球</button>
+  </nav>
+  <div class="tools"><button data-do="hints" aria-pressed="false">显示热区</button><button data-do="reset">重新开始</button></div>
+  <small>本地交互原型 · 价格与订单仅供演示</small>
+</aside>
+<div id="frame"><div id="app">
+<div id="screen"></div><div id="layer"></div><div id="toast" role="status"></div>
+</div></div>
+</main>
+<script src="store.js"></script></body></html>
